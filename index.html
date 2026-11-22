@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, noarchive, nofollow">
 <link rel="icon" href="logo.jpg" type="image/jpeg">
 <link rel="apple-touch-icon" href="logo.jpg">
@@ -2133,6 +2133,35 @@
     color:var(--mute,#6b7280);cursor:pointer}
   .pwToggle:hover{color:var(--navy,#1B4B8F);background:rgba(0,0,0,.05)}
   .pwToggle:focus-visible{outline:2px solid var(--navy,#1B4B8F);outline-offset:1px}
+  /* ---------- phone layout: the tabs become a fixed bottom navigation bar (laptops and tablets keep the top bar) ---------- */
+  @media (max-width:640px){
+    .tabs{
+      position:fixed;left:0;right:0;bottom:0;top:auto;margin:0;z-index:50;gap:2px;
+      border:0;border-top:1px solid #DCE6F4;border-radius:0;
+      padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+      background:rgba(255,255,255,.94);
+      -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);
+      box-shadow:0 -8px 24px -12px rgba(22,35,58,.28);
+    }
+    .tabs::before,.tabs::after,.tabs.is-stuck::before{display:none}
+    .tabIndicator{top:4px;bottom:calc(4px + env(safe-area-inset-bottom));border-radius:14px}
+    .tab{padding:5px 2px 4px;gap:3px;font-size:11px;border-radius:14px;-webkit-tap-highlight-color:transparent}
+    .tab:hover:not([aria-selected="true"]){background:none}
+    .tabIconWrap{width:30px;height:30px;border-radius:10px}
+    .tabIcon{width:17px;height:17px}
+    .tab[aria-selected="true"] .tabIconWrap{transform:scale(1.06) translateY(-1px)}
+    .tlFull{display:none}.tlShort{display:inline}
+    /* counts become a small badge on the icon, the "New" flag a dot */
+    .tabMetaRow{display:block;text-align:center}
+    .tabcount{position:absolute;top:1px;left:calc(50% + 6px);min-width:16px;height:16px;font-size:10px;padding:0 4px;box-shadow:0 0 0 2px #fff}
+    .tabcount:empty{display:none}
+    .newflag{position:absolute;top:4px;left:calc(50% - 20px);width:9px;height:9px;padding:0;font-size:0;
+      border-radius:50%;background:#EA580C;box-shadow:0 0 0 2px #fff;vertical-align:baseline}
+    /* room so the last content is not hidden behind the bar */
+    .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+    :root[data-theme="dark"] .tabs{background:rgba(18,21,31,.92);border-top-color:var(--line);box-shadow:0 -10px 30px -12px rgba(0,0,0,.7)}
+    :root[data-theme="dark"] .tabcount,:root[data-theme="dark"] .newflag{box-shadow:0 0 0 2px #12151F}
+  }
 </style>
 </head>
 <body data-activetab="recordings" class="calOnly">
