@@ -1458,6 +1458,8 @@
     bottom:calc(env(safe-area-inset-bottom,0px) + 56px);
     right:calc(env(safe-area-inset-right,0px) + 18px);
   }
+  /* on phones the bottom tab bar takes the lowest ~72px, so the button starts above it */
+  @media (max-width:640px){.action-btn-top{bottom:calc(env(safe-area-inset-bottom,0px) + 132px)}}
 
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
@@ -4845,7 +4847,7 @@ window.mekapSetSuper = function(isSuper){
   function clamp(x, y){
     return {
       x: Math.min(Math.max(x, MX), document.documentElement.clientWidth - top.offsetWidth - MX),
-      y: Math.min(Math.max(y, MT), document.documentElement.clientHeight - top.offsetHeight - MB)
+      y: Math.min(Math.max(y, MT), document.documentElement.clientHeight - top.offsetHeight - (document.documentElement.clientWidth <= 640 ? 132 : MB))
     };
   }
   function place(x, y){
