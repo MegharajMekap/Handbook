@@ -4794,13 +4794,13 @@ window.mekapSetSuper = function(isSuper){
 /* ── add to home screen ──
    A small card on phones only (Android + iOS), never once the app is installed:
    - remembered in localStorage when the app is installed / opened from the home screen
-   - closing the card snoozes it for 14 days instead of asking again on every visit */
+   - until then it appears on every visit; closing it only hides it for the rest of that visit */
 (function(){
   var sheet = document.getElementById("installSheet");
   var sub = document.getElementById("ibsSub");
   var go = document.getElementById("ibsGo");
   var x = document.getElementById("ibsX");
-  var INSTALLED = "mekapInstalled", SNOOZE = "mekapInstallSnooze", DAY = 86400000;
+  var INSTALLED = "mekapInstalled", SNOOZE = "mekapInstallSnooze";
 
   var ua = navigator.userAgent || "";
   var isIOS = /iPhone|iPad|iPod/.test(ua) && !window.MSStream;
@@ -4835,8 +4835,7 @@ window.mekapSetSuper = function(isSuper){
 
   if(!isAndroid && !isIOS) return;                       // desktop: only the menu item
   if(get(INSTALLED)) return;                             // installed before: never ask again
-  var snoozed = +get(SNOOZE) || 0;
-  if(snoozed > Date.now()) return;                       // closed recently: leave them alone
+  try{ if(sessionStorage.getItem(SNOOZE)) return; }catch(e){}   // closed during this visit: not again until the next one
 
   // Chrome can tell us whether the app is already installed (even if it was installed from another tab)
   if(navigator.getInstalledRelatedApps){
@@ -4851,7 +4850,7 @@ window.mekapSetSuper = function(isSuper){
     shown = true;
     setTimeout(function(){ if(!get(INSTALLED)) sheet.hidden = false; }, 2200);   // let the page settle first
   }
-  function snooze(days){ set(SNOOZE, String(Date.now() + days * DAY)); }
+  function snooze(){ try{ sessionStorage.setItem(SNOOZE, "1"); }catch(e){} }
 
   window.addEventListener("beforeinstallprompt", function(e){
     e.preventDefault();
@@ -4864,14 +4863,14 @@ window.mekapSetSuper = function(isSuper){
       var d = deferredPrompt; deferredPrompt = null;
       d.prompt();
       d.userChoice.then(function(c){
-        if(c && c.outcome === "accepted") set(INSTALLED, "1"); else snooze(14);
+        if(c && c.outcome === "accepted") set(INSTALLED, "1"); else snooze();
       }).catch(function(){}).finally(hide);
     } else {                                              // iOS: "Got it" once they have read the steps
-      snooze(60);
+      snooze();
       hide();
     }
   });
-  x.addEventListener("click", function(){ snooze(14); hide(); });
+  x.addEventListener("click", function(){ snooze(); hide(); });
 
   if(isIOS){
     // Safari has no install prompt: two small steps, with the real Share icon
