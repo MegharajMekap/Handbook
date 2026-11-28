@@ -1390,7 +1390,7 @@
   }
   @media (prefers-reduced-motion:reduce){.livebar::after,.livebar .lb-dot,.livebar .lb-progress::after{animation:none}}
 
-  /* ---------- install banner ---------- */
+  /* ---------- install banner (also used by the "new version" bar) ---------- */
   .installbar{
     position:sticky;top:0;z-index:40;
     display:flex;align-items:center;gap:12px;
@@ -1423,6 +1423,40 @@
     .installbar{justify-content:center}
     .ib-text{flex:none;max-width:360px}
   }
+
+  /* ---------- install card (phones): a small floating card, not a banner ---------- */
+  .ibs{
+    position:fixed;z-index:65;left:12px;right:12px;margin:0 auto;max-width:440px;
+    bottom:calc(env(safe-area-inset-bottom,0px) + 84px);
+    display:flex;align-items:center;gap:12px;padding:11px 10px 11px 11px;border-radius:22px;
+    background:rgba(255,255,255,.88);border:1px solid rgba(27,75,143,.14);
+    -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+    box-shadow:0 18px 44px -14px rgba(18,36,72,.45),0 2px 8px rgba(18,36,72,.1);
+    animation:ibsIn .55s cubic-bezier(.2,.9,.25,1.12);
+  }
+  .ibs[hidden]{display:none}
+  body.calOnly:not(.signedIn) .ibs{bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}   /* no tab bar to clear */
+  .ibs.out{animation:ibsOut .25s ease forwards}
+  @keyframes ibsIn{from{opacity:0;transform:translateY(40px) scale(.96)}to{opacity:1;transform:none}}
+  @keyframes ibsOut{to{opacity:0;transform:translateY(30px) scale(.97)}}
+  .ibs-logo{flex:none;width:46px;height:46px;border-radius:14px;object-fit:cover;background:#fff;
+    box-shadow:0 4px 12px -4px rgba(18,36,72,.4),0 0 0 1px rgba(27,75,143,.1)}
+  .ibs-text{flex:1;min-width:0;line-height:1.25}
+  .ibs-text strong{display:block;font-size:15px;font-weight:700;color:var(--ink)}
+  .ibs-text span{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:12.5px;color:var(--mute);margin-top:2px}
+  .ibs-text svg{width:15px;height:15px;stroke:var(--navy);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .ibs-go{flex:none;border:0;cursor:pointer;color:#fff;font-size:14px;font-weight:700;padding:10px 18px;border-radius:14px;
+    background:linear-gradient(180deg,#2A5CA6,var(--navy-deep));box-shadow:0 8px 18px -8px rgba(27,75,143,.7);
+    -webkit-tap-highlight-color:transparent;transition:transform .12s ease}
+  .ibs-go:active{transform:scale(.95)}
+  .ibs-x{flex:none;width:30px;height:30px;border:0;border-radius:50%;cursor:pointer;display:grid;place-items:center;
+    background:transparent;color:var(--mute);-webkit-tap-highlight-color:transparent}
+  .ibs-x svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+  .ibs-x:active{background:var(--line-soft)}
+  :root[data-theme="dark"] .ibs{background:rgba(20,24,38,.9);border-color:rgba(140,160,255,.22);box-shadow:0 18px 44px -14px rgba(0,0,0,.8)}
+  :root[data-theme="dark"] .ibs-go{background:var(--dk-fill);box-shadow:0 8px 18px -8px rgba(99,112,255,.7)}
+  :root[data-theme="dark"] .ibs-text svg{stroke:#9DB0FF}
+  @media (prefers-reduced-motion:reduce){.ibs,.ibs.out{animation:none}}
 
   /* ---------- Floating action button ---------- */
   .action-btn{
@@ -2285,16 +2319,14 @@
   <div class="notice-track" id="noticeTrack"></div>
 </div>
 
-<div class="installbar" id="installbar" hidden>
-  <div class="ib-icon" aria-hidden="true">
-    <svg viewBox="0 0 24 24"><path d="M12 4v10m0 0l-4-4m4 4l4-4M5 18h14"/></svg>
+<div class="ibs" id="installSheet" role="dialog" aria-label="Install the app" hidden>
+  <img class="ibs-logo" src="logo.jpg" alt="" width="46" height="46">
+  <div class="ibs-text">
+    <strong>Get the app</strong>
+    <span id="ibsSub">Full screen, one tap away</span>
   </div>
-  <div class="ib-text">
-    <strong id="ibTitle">Add this to your home screen</strong>
-    <span id="ibSub">Opens straight to the class recordings, like an app.</span>
-  </div>
-  <button class="ib-go" id="ibGo">Add</button>
-  <button class="ib-close" id="ibClose" aria-label="Dismiss">&times;</button>
+  <button class="ibs-go" id="ibsGo" type="button">Install</button>
+  <button class="ibs-x" id="ibsX" type="button" aria-label="Not now"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
 
 <div class="installbar" id="updatebar" hidden>
@@ -4759,19 +4791,23 @@ window.mekapSetSuper = function(isSuper){
   setInterval(tick, 1000);
 })();
 
-/* ── add to home screen ── */
+/* ── add to home screen ──
+   A small card on phones only (Android + iOS), never once the app is installed:
+   - remembered in localStorage when the app is installed / opened from the home screen
+   - closing the card snoozes it for 14 days instead of asking again on every visit */
 (function(){
-  var bar = document.getElementById("installbar");
-  var title = document.getElementById("ibTitle");
-  var sub = document.getElementById("ibSub");
-  var go = document.getElementById("ibGo");
-  var close = document.getElementById("ibClose");
-  var KEY = "recordingsInstallDismissed";
+  var sheet = document.getElementById("installSheet");
+  var sub = document.getElementById("ibsSub");
+  var go = document.getElementById("ibsGo");
+  var x = document.getElementById("ibsX");
+  var INSTALLED = "mekapInstalled", SNOOZE = "mekapInstallSnooze", DAY = 86400000;
 
   var ua = navigator.userAgent || "";
   var isIOS = /iPhone|iPad|iPod/.test(ua) && !window.MSStream;
   var isAndroid = /Android/.test(ua);
   var isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  function get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function set(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
 
   /* PWA install log, for the site owner only (same pattern as visitorLog:
      write-only from the public site, readable via the Firebase console).
@@ -4789,39 +4825,59 @@ window.mekapSetSuper = function(isSuper){
       }).catch(function(){});
     }catch(e){}
   }
-  window.addEventListener("appinstalled", function(){ logPwaEvent("installed"); });
-  if(isStandalone) logPwaEvent("launched-standalone");
+  function hide(){
+    if(sheet.hidden) return;
+    sheet.classList.add("out");
+    setTimeout(function(){ sheet.hidden = true; sheet.classList.remove("out"); }, 260);
+  }
+  window.addEventListener("appinstalled", function(){ set(INSTALLED, "1"); logPwaEvent("installed"); hide(); });
+  if(isStandalone){ set(INSTALLED, "1"); logPwaEvent("launched-standalone"); return; }   // opened from the home screen icon
 
-  if(sessionStorage.getItem(KEY)) return;
-  if(isStandalone) return; // already installed, opened from the home screen icon
+  if(!isAndroid && !isIOS) return;                       // desktop: only the menu item
+  if(get(INSTALLED)) return;                             // installed before: never ask again
+  var snoozed = +get(SNOOZE) || 0;
+  if(snoozed > Date.now()) return;                       // closed recently: leave them alone
 
-  var deferredPrompt = null;
+  // Chrome can tell us whether the app is already installed (even if it was installed from another tab)
+  if(navigator.getInstalledRelatedApps){
+    navigator.getInstalledRelatedApps().then(function(list){
+      if(list && list.length){ set(INSTALLED, "1"); hide(); }
+    }).catch(function(){});
+  }
+
+  var deferredPrompt = null, shown = false;
+  function show(){
+    if(shown || get(INSTALLED)) return;
+    shown = true;
+    setTimeout(function(){ if(!get(INSTALLED)) sheet.hidden = false; }, 2200);   // let the page settle first
+  }
+  function snooze(days){ set(SNOOZE, String(Date.now() + days * DAY)); }
 
   window.addEventListener("beforeinstallprompt", function(e){
     e.preventDefault();
     deferredPrompt = e;
-    if(isAndroid) showBar();
+    if(isAndroid) show();
   });
-
-  function showBar(){ bar.hidden = false; }
-  function hideBar(){ bar.hidden = true; sessionStorage.setItem(KEY, "1"); }
 
   go.addEventListener("click", function(){
     if(deferredPrompt){
-      deferredPrompt.prompt();
-      deferredPrompt.userChoice.finally(function(){ deferredPrompt = null; hideBar(); });
-    } else if(isIOS){
-      title.textContent = "Tap Share, then Add to Home Screen";
-      sub.textContent = "Use the share icon in Safari's toolbar to finish.";
-      go.style.display = "none";
+      var d = deferredPrompt; deferredPrompt = null;
+      d.prompt();
+      d.userChoice.then(function(c){
+        if(c && c.outcome === "accepted") set(INSTALLED, "1"); else snooze(14);
+      }).catch(function(){}).finally(hide);
+    } else {                                              // iOS: "Got it" once they have read the steps
+      snooze(60);
+      hide();
     }
   });
-  close.addEventListener("click", hideBar);
+  x.addEventListener("click", function(){ snooze(14); hide(); });
 
-  if(isIOS && !window.navigator.standalone){
-    title.textContent = "Add this to your home screen";
-    sub.textContent = "Tap Share in Safari, then Add to Home Screen.";
-    showBar();
+  if(isIOS){
+    // Safari has no install prompt: two small steps, with the real Share icon
+    sub.innerHTML = 'Tap <svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M6 11H5a1 1 0 00-1 1v8a1 1 0 001 1h14a1 1 0 001-1v-8a1 1 0 00-1-1h-1"/></svg> then <b>Add to Home Screen</b>';
+    go.textContent = "Got it";
+    show();
   }
 
   if("serviceWorker" in navigator){
@@ -5003,6 +5059,7 @@ window.mekapSetSuper = function(isSuper){
   var item = document.getElementById("actInstall");
   if(!item) return;
   if(window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) return;
+  try{ if(localStorage.getItem("mekapInstalled")) return; }catch(e){}
   var isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
   var deferred = null;
   item.hidden = false;

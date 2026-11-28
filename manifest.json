@@ -8,6 +8,10 @@
   "background_color": "#F6F7FA",
   "theme_color": "#1B4B8F",
   "orientation": "portrait-primary",
+  "prefer_related_applications": false,
+  "related_applications": [
+    { "platform": "webapp", "url": "https://megharajmekap.github.io/Handbook/manifest.json" }
+  ],
   "icons": [
     { "src": "logo.jpg", "sizes": "192x192", "type": "image/jpeg", "purpose": "any" },
     { "src": "logo.jpg", "sizes": "512x512", "type": "image/jpeg", "purpose": "any" }
