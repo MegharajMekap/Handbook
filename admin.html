@@ -611,6 +611,14 @@
   .sideItem:hover{background:#E9EEF5;color:var(--navy)}
   .sideItem.active{background:#fff;color:var(--navy);font-weight:700;box-shadow:inset 0 1px 0 var(--line),inset 0 -1px 0 var(--line)}
   .sideItem.active::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--navy)}
+  .sideRow{position:relative}
+  .sideItem.hasAct{padding-right:54px}
+  .sideAct{position:absolute;right:14px;top:50%;transform:translateY(-50%);z-index:1;width:30px;height:30px;border-radius:50%;
+    border:1px solid transparent;background:transparent;color:#6B778F;display:grid;place-items:center;cursor:pointer;padding:0;
+    transition:background .15s ease,color .15s ease,border-color .15s ease}
+  .sideAct svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .sideAct:hover{background:#DDE5F0;color:var(--navy)}
+  .sideAct.on{background:var(--navy);color:#fff}
   .adminMain{min-width:0;padding:26px 28px 10px}
   .navHide{display:none!important}
   .recPicked{padding:11px 13px;border:1px dashed var(--line);border-radius:9px;background:var(--page);font-size:14px;color:var(--mute)}
@@ -630,6 +638,9 @@
     .sideNav::-webkit-scrollbar{display:none}
     .sideTitle{display:none}
     .sideItem{width:auto;flex:none;white-space:nowrap;padding:13px 16px}
+    .sideRow{display:flex;align-items:center;flex:none}
+    .sideItem.hasAct{padding-right:6px}
+    .sideAct{position:static;transform:none;margin-right:8px}
     .sideItem.active{box-shadow:none}
     .sideItem.active::before{top:auto;left:0;right:0;width:auto;height:3px}
     .adminMain{padding:18px 14px 6px}
@@ -1642,10 +1653,10 @@ const NAV = [
     { id: "visits", label: "Visitor log", panel: "analytics", block: "secVisits" }
   ]},
   { id: "content", btn: "tabBtnContent", title: "Content", items: [
-    { id: "announcements", label: "Announcements", panel: "announcements", block: "blkAnnouncements" },
-    { id: "annActivity", label: "Announcement activity", panel: "announcements", block: "auditSection", superOnly: true },
-    { id: "events", label: "Calendar events", panel: "events", block: "blkEvents" },
-    { id: "evActivity", label: "Calendar activity", panel: "events", block: "evAuditSection", superOnly: true }
+    { id: "announcements", label: "Announcements", panel: "announcements", block: "blkAnnouncements", activity: "annActivity" },
+    { id: "annActivity", label: "Announcement activity", panel: "announcements", block: "auditSection", superOnly: true, hidden: true },
+    { id: "events", label: "Calendar events", panel: "events", block: "blkEvents", activity: "evActivity" },
+    { id: "evActivity", label: "Calendar activity", panel: "events", block: "evAuditSection", superOnly: true, hidden: true }
   ]},
   { id: "recordings", btn: "tabBtnRecordings", title: "Recordings", items: [
     { id: "joinLinks", label: "Class joining links", panel: "recordings", block: "blkJoinLinks" },
@@ -1665,8 +1676,9 @@ const NAV = [
 ];
 function showView(secId, itemId){
   const sec = NAV.filter(function(s){ return s.id === secId; })[0] || NAV[1];
-  const items = sec.items.filter(function(i){ return !i.superOnly || navSuper; });
-  const item = items.filter(function(i){ return i.id === itemId; })[0] || items[0];
+  const all = sec.items.filter(function(i){ return !i.superOnly || navSuper; });
+  const items = all.filter(function(i){ return !i.hidden; });          // what the side menu lists
+  const item = all.filter(function(i){ return i.id === itemId; })[0] || items[0];
 
   Object.keys(NAV_PANELS).forEach(function(p){ document.getElementById(NAV_PANELS[p]).hidden = p !== item.panel; });
   NAV.forEach(function(s){ s.items.forEach(function(i){
@@ -1676,8 +1688,14 @@ function showView(secId, itemId){
   NAV.forEach(function(s){ document.getElementById(s.btn).classList.toggle("active", s === sec); });
 
   const side = document.getElementById("sideNav");
+  const ACT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>';
   side.innerHTML = '<div class="sideTitle"></div>' + items.map(function(i){
-    return '<button type="button" class="sideItem' + (i === item ? ' active' : '') + '" data-sec="' + sec.id + '" data-item="' + i.id + '">' + i.label + '</button>';
+    const act = i.activity && all.filter(function(x){ return x.id === i.activity; })[0];
+    const onAct = !!act && item === act;
+    const main = '<button type="button" class="sideItem' + (i === item || onAct ? ' active' : '') + (act ? ' hasAct' : '') + '" data-sec="' + sec.id + '" data-item="' + i.id + '">' + i.label + '</button>';
+    if(!act) return main;
+    return '<div class="sideRow">' + main +
+      '<button type="button" class="sideAct' + (onAct ? ' on' : '') + '" data-sec="' + sec.id + '" data-item="' + act.id + '" title="' + act.label + '" aria-label="' + act.label + '">' + ACT_ICON + '</button></div>';
   }).join("");
   side.firstChild.textContent = sec.title;
   side.hidden = items.length < 2;
@@ -1693,7 +1711,7 @@ NAV.forEach(function(s){
   document.getElementById(s.btn).addEventListener("click", function(){ showView(s.id); });
 });
 document.getElementById("sideNav").addEventListener("click", function(e){
-  const b = e.target.closest(".sideItem");
+  const b = e.target.closest(".sideItem, .sideAct");
   if(b) showView(b.dataset.sec, b.dataset.item);
 });
 
