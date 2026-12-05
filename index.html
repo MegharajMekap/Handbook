@@ -2808,8 +2808,6 @@
     70%{filter:brightness(1);box-shadow:0 10px 24px -8px rgba(217,150,40,.7),inset 0 1px 0 rgba(255,255,255,.55),0 0 0 20px rgba(244,184,96,0)}
     100%{filter:brightness(1);box-shadow:0 10px 24px -8px rgba(217,150,40,.7),inset 0 1px 0 rgba(255,255,255,.55),0 0 0 0 rgba(244,184,96,0)}
   }
-  /* the fun-fact chip no longer shows on the home page (its pop-up code stays dormant) */
-  #funFact,.funfact,#ffOverlay{display:none!important}
   /* calendar headers: the same navy-to-teal gradient as the hero card */
   .calMonthHeader,.caltable th.calTblHead{
     background:radial-gradient(circle at 94% -40%,transparent 0 56px,rgba(255,255,255,.14) 57px 58px,transparent 59px 90px,rgba(255,255,255,.09) 91px 92px,transparent 93px),
@@ -2871,6 +2869,35 @@
   }
   @keyframes joinUp{from{transform:translateY(100%)}to{transform:none}}
   @media (prefers-reduced-motion:reduce){.joinBox,.joinArt,.joinOverlay{animation:none}}
+  /* ---------- fun fact: an amber lightbulb chip in the top bar; the card drops down below it ---------- */
+  .pTopAct{position:relative}
+  .pTopAct .funfact{margin:0;position:relative;z-index:30}
+  .funfactIcon{background:linear-gradient(135deg,#F8C77B,#F4B860);color:#4A2F05;box-shadow:0 5px 12px -4px rgba(217,150,40,.7)}
+  .funfactTag{color:#B7791F}
+  .funfactDots i.on{background:#E9A23B}
+  .funfactBar{background:linear-gradient(90deg,#F4B860,#1E3A5F)}
+  .funfact.mini{padding:4px;border-radius:13px;background:#FFF6E4;border:1px solid rgba(244,184,96,.65);box-shadow:none}
+  .funfact.mini .funfactIcon{width:30px;height:30px;border-radius:10px}
+  .funfact.mini .funfactIcon svg{width:17px;height:17px}
+  .funfact.mini:hover{background:#FFEFD0}
+  .pTopAct .funfact:not(.mini){
+    position:absolute;top:calc(100% + 16px);right:0;width:min(430px,calc(100vw - 28px));flex-wrap:wrap;
+    background:var(--card);border:1px solid rgba(244,184,96,.55);box-shadow:0 24px 44px -18px rgba(30,58,95,.55);
+  }
+  .ffHeadIcon{background:linear-gradient(135deg,#F8C77B,#F4B860);color:#4A2F05;box-shadow:0 8px 18px -6px rgba(217,150,40,.7)}
+  .ffBox{background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(150deg,#F4B860,#3B82F6 120%) border-box}
+  .ffRow.total .ffRowValue{color:#B7791F}
+  .ffBox::before{background:radial-gradient(closest-side,rgba(244,184,96,.18),transparent)}
+  :root[data-theme="dark"] .funfact.mini{background:rgba(244,184,96,.12);border-color:rgba(244,184,96,.35)}
+  :root[data-theme="dark"] .funfact.mini:hover{background:rgba(244,184,96,.2)}
+  :root[data-theme="dark"] .funfactTag{color:#F4B860}
+  :root[data-theme="dark"] .pTopAct .funfact:not(.mini){background:#12151F;border-color:rgba(244,184,96,.3)}
+  :root[data-theme="dark"] .ffBox{background:linear-gradient(#12151F,#12151F) padding-box,linear-gradient(150deg,#F4B860,#5B6CF0 120%) border-box}
+  :root[data-theme="dark"] .ffRow.total .ffRowValue{color:#F4B860}
+  @media (max-width:640px){
+    .pTopAct{gap:12px}
+    .pTopAct .funfact:not(.mini){top:calc(100% + 12px)}
+  }
 </style>
 <script>
 /* app feel: block pinch zoom, Ctrl + wheel and Ctrl +/-/0 zoom (also covers iOS, which ignores user-scalable=no) */
@@ -2968,7 +2995,7 @@
   <div class="ffBox">
     <button class="ffClose" id="ffClose" aria-label="Close" data-tip="Close · Esc"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="ffHead">
-      <span class="ffHeadIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span>
+      <span class="ffHeadIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.7 10.7c.6.5 1 1.2 1 2V16h5.4v-.3c0-.8.4-1.5 1-2A6 6 0 0012 3z"/></svg></span>
       <div><h2 id="ffTitle">Fun facts</h2><p>Your programme fee, broken down</p></div>
     </div>
     <div class="ffList" id="ffList"></div>
@@ -3184,7 +3211,7 @@
     <h1 class="srOnly"><span id="h1Text"></span><span id="h1Caret" class="typecaret done"></span></h1>
     <p class="standfirst" id="standfirst"><span id="greetLine" class="greetline"><span id="greetText"></span><span id="greetCaret" class="typecaret done"></span></span><span id="festivalLine" class="festivalline" hidden><span id="festivalText"></span><span id="festivalCaret" class="typecaret done"></span></span></p>
     <div class="funfact mini" id="funFact" data-tip="Fun fact · tap to show" aria-live="off" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Fun fact about your programme fee. Tap to show it." hidden>
-      <span class="funfactIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span>
+      <span class="funfactIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.7 10.7c.6.5 1 1.2 1 2V16h5.4v-.3c0-.8.4-1.5 1-2A6 6 0 0012 3z"/></svg></span>
       <span class="funfactBody">
         <span class="funfactTag">Fun fact · your programme fee</span>
         <span class="funfactText" id="funFactText"></span>
@@ -6316,6 +6343,11 @@ window.mekapSetSuper = function(isSuper){
     card.dataset.tip = on ?"Fun fact · tap to show" : "Tap to see all the fun facts"; card.removeAttribute("title");
   }
   function tapCard(){ if(card.classList.contains("mini")) setMini(false); else openFF(); }
+  // placement: a small chip in the top bar, just left of the bell; its card drops down underneath
+  (function(){
+    const act = document.querySelector(".pTopAct"), bell = document.getElementById("pBell");
+    if(act && bell) act.insertBefore(card, bell);
+  })();
   card.addEventListener("click", tapCard);
   document.addEventListener("click", function(e){ if(!card.classList.contains("mini") && ov.hidden && !card.contains(e.target)) setMini(true); });
   card.addEventListener("keydown", function(e){
