@@ -2087,11 +2087,14 @@ function startRecordings(){
       return true;
     }).sort(function(a, b){ return recStamp(a.r) - recStamp(b.r); });          // soonest first
     jlShownKeys = full.map(function(s){ return s.key; });
+    // a class the filters now hide can no longer stay ticked (so a save only ever touches what is on screen)
+    let jlPruned = false;
+    jlKeys().forEach(function(k){ if(jlShownKeys.indexOf(k) < 0){ delete jlSel[k]; jlPruned = true; } });
     const el = $("jlList");
     if(!classes.length){ el.innerHTML = '<div class="empty">No classes found.</div>'; jlSyncForm(false); return; }
     if(!full.length){
       el.innerHTML = '<div class="empty">' + (jlFilter === "need" ? "Every coming online class has a joining link." : "No coming classes match.") + '</div>';
-      jlSyncForm(false); return;
+      jlSyncForm(jlPruned); return;
     }
     el.innerHTML = full.map(function(s){
       const meta = [esc(s.r.date) + (s.r.time ? " · " + esc(s.r.time) : ""), esc(s.r.faculty || "")].filter(Boolean);
@@ -2110,7 +2113,7 @@ function startRecordings(){
         if(b.checked) $("jlUrl").focus({ preventScroll: true });
       });
     });
-    jlSyncForm(false);
+    jlSyncForm(jlPruned);
   }
   $("jlAll").addEventListener("change", function(){
     const on = this.checked;
