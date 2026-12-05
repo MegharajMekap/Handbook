@@ -2634,6 +2634,30 @@
   @media (max-width:640px){
     .tabThemeZone{margin:0;padding:6px 14px 22px;border-radius:0}
   }
+  /* ---------- phone: compact live banner (about half the height) ----------
+     row 1: status pill + time-left chip + buttons · row 2: class name · row 3: the small details inline */
+  @media (max-width:640px){
+    .livebar{--lbpad:12px;padding:9px 12px 17px;gap:5px 8px;flex-wrap:wrap;align-items:center}
+    .livebar .lb-text,.livebar .lb-meta{display:contents}
+    .livebar .lb-pill{order:1;margin:0;font-size:9.5px;padding:3px 9px 3px 7px;gap:5px}
+    .livebar .lb-item.hl{order:2;margin-right:auto;flex-direction:row;align-items:center;gap:5px}
+    .livebar .lb-item.hl .lb-k{padding:0;font-size:8.5px;letter-spacing:.06em;white-space:nowrap}
+    .livebar .lb-break{padding:5px 10px;font-size:13px}
+    .livebar .lb-break .lb-bk-short,.livebar .lb-break .lb-bk-full{display:none}
+    .livebar .lb-item.hl .lb-v{padding:2px 9px;font-size:11.5px}
+    .livebar .lb-join,.livebar .lb-joinload,.livebar .lb-break{order:3}
+    .livebar .lb-join{padding:6px 11px 6px 9px;font-size:12px}
+    .livebar .lb-title{order:4;flex:1 1 100%;font-size:14.5px;gap:8px}
+    .livebar .lb-title > span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .livebar .lb-item:not(.hl){order:5;flex-direction:row;align-items:baseline;gap:5px;grid-column:auto}
+    .livebar .lb-item:not(.hl) .lb-k{font-size:9px;letter-spacing:.07em}
+    .livebar .lb-item:not(.hl) .lb-v{font-size:12px}
+    .livebar .lb-item:not(.hl):not(:last-of-type){margin-right:10px}
+    .livebar .lb-progress{bottom:7px;height:4px}
+    .livebar .lb-progress::after{width:9px;height:9px}
+    .livebar.soon .lb-drum{width:26px;height:42px}
+    .livebar.soon{padding-bottom:12px}
+  }
 </style>
 <script>
 /* app feel: block pinch zoom, Ctrl + wheel and Ctrl +/-/0 zoom (also covers iOS, which ignores user-scalable=no) */
