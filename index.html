@@ -2259,6 +2259,72 @@
   :root[data-theme="dark"] #actAdmin svg,:root[data-theme="dark"] #actRequestAdmin svg{stroke:#FFB877}
   :root[data-theme="dark"] #actAdmin::after,:root[data-theme="dark"] #actRequestAdmin::after{border-color:#FFB877}
   :root[data-theme="dark"] #actAdmin:hover,:root[data-theme="dark"] #actRequestAdmin:hover{background:linear-gradient(135deg,rgba(255,159,64,.24),rgba(255,120,64,.16))}
+  /* ---------- laptop / tablet: the tabs become an ERP-style left sidebar (phones keep the bottom bar) ---------- */
+  @media (min-width:641px){
+    .tabThemeZone{display:grid;grid-template-columns:232px minmax(0,1fr);column-gap:22px;align-items:start;padding:18px 20px 28px}
+    .tabThemeZone>*{grid-column:2;min-width:0}
+    .tabThemeZone>.tabs{grid-column:1;grid-row:1 / span 30}
+    body.calOnly:not(.signedIn) .tabThemeZone{display:block}
+    .tabs{
+      flex-direction:column;gap:4px;align-self:start;margin:0;padding:12px 10px 12px;
+      position:sticky;top:18px;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:22px;
+      box-shadow:0 1px 2px rgba(22,35,58,.05),0 14px 30px -18px rgba(18,53,104,.35);
+    }
+    .tabs::before{
+      content:"Menu";position:static;display:block;inset:auto;pointer-events:none;background:none;z-index:auto;
+      padding:4px 12px 8px;font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);
+    }
+    .tabs.is-stuck::before{bottom:auto;background:none}
+    .tabs::after{display:none}
+    .tab{
+      flex:none;flex-direction:row;justify-content:flex-start;align-items:center;gap:12px;
+      padding:9px 12px;border-radius:14px;font-size:14px;text-align:left;overflow:visible;
+    }
+    .tab:hover:not([aria-selected="true"]){background:var(--navy-tint);color:var(--navy)}
+    .tab[aria-selected="true"]{color:var(--navy-deep);font-weight:700}
+    .tabIconWrap{width:36px;height:36px;border-radius:11px}
+    .tabIcon{width:18px;height:18px}
+    .tab[aria-selected="true"] .tabIconWrap{transform:scale(1.04)}
+    .tabMetaRow{flex:1;justify-content:space-between;gap:8px;min-width:0}
+    .tabLabel{flex:1;text-align:left}
+    .tabIndicator{
+      left:8px!important;width:calc(100% - 16px)!important;top:var(--ty,40px);height:var(--th,52px);bottom:auto;border-radius:14px;
+      transition:top .32s cubic-bezier(.65,0,.35,1),height .32s cubic-bezier(.65,0,.35,1);
+    }
+    .tabIndicator::before{content:"";position:absolute;left:-1px;top:12px;bottom:12px;width:4px;border-radius:0 4px 4px 0;background:var(--navy)}
+    .tabIndicator.no-anim{transition:none}
+    :root[data-theme="dark"] .tabs{background:var(--card);border-color:var(--line)}
+    :root[data-theme="dark"] .tab:hover:not([aria-selected="true"]){background:rgba(255,255,255,.05);color:#C7D2FF}
+    :root[data-theme="dark"] .tab[aria-selected="true"]{color:#E4E9FF}
+    :root[data-theme="dark"] .tabIndicator::before{background:#9DB0FF}
+  }
+
+  /* laptop / desktop: the page uses the whole screen width, the sidebar sits on the left, content fills the rest */
+  @media (min-width:901px){
+    .wrap{max-width:none;padding-left:clamp(24px,3.2vw,64px);padding-right:clamp(24px,3.2vw,64px)}
+    .tabThemeZone{grid-template-columns:268px minmax(0,1fr);column-gap:28px;margin:0;padding:22px 26px 32px}
+    .tabs{top:20px}
+    /* several session cards side by side instead of one long column */
+    .stack{display:grid;grid-template-columns:repeat(auto-fill,minmax(470px,1fr));gap:var(--gap);align-items:start}
+  }
+  /* tablet: a slim icon rail on the left (names show on hover / long press), cards stack like on a phone */
+  @media (min-width:641px) and (max-width:900px){
+    .wrap{max-width:none;padding-left:18px;padding-right:18px}
+    .tabThemeZone{grid-template-columns:76px minmax(0,1fr);column-gap:14px;margin:0;padding:16px 12px 24px}
+    .tabs{padding:10px 8px;top:14px}
+    .tabs::before{display:none}
+    .tab{justify-content:center;padding:9px 0;gap:0}
+    .tabMetaRow{display:block;flex:none}
+    .tabLabel,.tab .newflag{display:none}
+    .tabcount{position:absolute;top:1px;right:3px;min-width:17px;height:17px;font-size:10px;box-shadow:0 0 0 2px var(--card)}
+    .tabcount:empty{display:none}
+    .tabIndicator{left:6px!important;width:calc(100% - 12px)!important}
+    .tabIndicator::before{top:10px;bottom:10px}
+    .group{grid-template-columns:1fr;gap:14px;padding:24px 0}
+    .rail{position:static;display:flex;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px}
+    .rail .dnum{font-size:1.9rem}
+    .rail .cnt{border:none;padding:0;margin:0 0 0 auto}
+  }
   /* ---------- phone layout: the tabs become a fixed bottom navigation bar (laptops and tablets keep the top bar) ---------- */
   @media (max-width:640px){
     .tabs{
@@ -3977,6 +4043,9 @@ PANELS.forEach(p => {
   document.getElementById("tabBtn-" + p).addEventListener("click", () => setTab(p, true));
 });
 
+/* names on hover / long press for the icon-only tablet rail */
+document.querySelectorAll(".tab").forEach(t => { const l = t.querySelector(".tlFull") || t.querySelector(".tabLabel"); if(l) t.title = l.textContent.trim(); });
+
 /* sliding highlight behind the active tab */
 const tabIndicator = document.getElementById("tabIndicator");
 function moveTabIndicator(instant){
@@ -3985,6 +4054,8 @@ function moveTabIndicator(instant){
   if(instant) tabIndicator.classList.add("no-anim");
   tabIndicator.style.left = current.offsetLeft + "px";
   tabIndicator.style.width = current.offsetWidth + "px";
+  tabIndicator.style.setProperty("--ty", current.offsetTop + "px");    // used by the vertical sidebar layout
+  tabIndicator.style.setProperty("--th", current.offsetHeight + "px");
   if(instant){
     void tabIndicator.offsetWidth; // flush the instant position before re-enabling the transition
     tabIndicator.classList.remove("no-anim");
