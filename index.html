@@ -3205,6 +3205,13 @@ function to24(t){
   return String(h).padStart(2,"0") + ":" + m[2];
 }
 const isQuiz = r => /^quiz\b/i.test(r.lecture);
+/* "Session 3" -> "3/5" (3rd of the 5 numbered sessions this subject has in its term); quizzes, exams etc. keep their name */
+function sessionFrac(r){
+  const m = /^Session (\d+)$/.exec(r.lecture || "");
+  if(!m) return r.lecture || "";
+  const n = RECORDINGS.filter(x => x.subject === r.subject && x.term === r.term && /^Session \d+$/.test(x.lecture)).length;
+  return n > 1 ? m[1] + "/" + n : r.lecture;
+}
 const sorted = RECORDINGS.filter(r => !isQuiz(r)).sort((a,b) => stamp(b) - stamp(a));
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -3518,7 +3525,7 @@ function calRow(r){
         : '<span class="calSubjCode"') +
       ' style="color:' + s.color + ';background:' + s.color + '1A;border-color:' + s.color + '40">' + esc(s.code) +
       (canOpenLink(r) ? '</a>' : '</span>') + '</td>' +
-    '<td class="calLecture">' + esc(r.lecture) + '</td>' +
+    '<td class="calLecture">' + esc(sessionFrac(r)) + '</td>' +
     '<td><span class="calSlot">' + slot(r) + '</span>' + calBreakHTML(r) + '</td>' +
     '<td>' + calLinkCell(r) + '</td>' +
     '<td><a class="calBtn" href="' + esc(googleCalUrl(r)) + '" target="_blank" rel="noopener">' +
@@ -3537,7 +3544,7 @@ function calChip(r){
     ' title="' + esc(tip) + '"' + (playable ? ' data-url="' + esc(r.join) + '"' : '') + '>' +
     (live ? '<span class="calChipDot" aria-hidden="true"></span>' : '') +
     (r.campus ? CAMPUS_ICO : '') +
-    '<span class="calChipText">' + esc(s.code) + '<span class="calChipLecture"> · ' + esc(r.lecture) + '</span> <span class="calChipTime">' + esc(r.time || "") + '</span></span>' +
+    '<span class="calChipText">' + esc(s.code) + '<span class="calChipLecture"> · ' + esc(sessionFrac(r)) + '</span> <span class="calChipTime">' + esc(r.time || "") + '</span></span>' +
     '<a class="calChipAdd calBtn" href="' + esc(googleCalUrl(r)) + '" target="_blank" rel="noopener" aria-label="Add to Google Calendar" title="Add to Google Calendar">+</a>' +
   '</div>';
 }
@@ -3550,7 +3557,7 @@ function calChipDone(r){
     (clickable ? "\nCompleted · tap to view in Recordings" : "\nCompleted");
   return '<div class="calChip calChip-done' + (r.campus ? ' calChip-campus' : '') + '"' + (clickable ? ' data-recid="' + esc(recId(r)) + '"' : "") + ' title="' + esc(tip) + '">' +
     (r.campus ? CAMPUS_ICO : '') +
-    '<span class="calChipText">' + esc(s.code) + '<span class="calChipLecture"> · ' + esc(r.lecture) + '</span></span>' +
+    '<span class="calChipText">' + esc(s.code) + '<span class="calChipLecture"> · ' + esc(sessionFrac(r)) + '</span></span>' +
   '</div>';
 }
 
@@ -3654,7 +3661,7 @@ function calGhostChip(r){
   return '<div class="calChip calChip-ghost' + (done ? ' calChip-done' : '') + (r.campus ? ' calChip-campus' : '') + '"' +
     (done ? '' : ' style="background-color:' + s.color + '"') + '>' +
     (r.campus ? CAMPUS_ICO : '') +
-    '<span class="calChipText">' + esc(s.code) + '<span class="calChipLecture"> · ' + esc(r.lecture) + '</span></span></div>';
+    '<span class="calChipText">' + esc(s.code) + '<span class="calChipLecture"> · ' + esc(sessionFrac(r)) + '</span></span></div>';
 }
 
 function calOutsideCell(date, outsideByDate){
