@@ -938,6 +938,7 @@
       <button class="secBtn" id="tabBtnRecordings" data-sec="recordings"><svg class="secIco" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="secLbl">Classes</span></button>
       <button class="secBtn" id="tabBtnRequests" data-sec="access" hidden><svg class="secIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span class="secLbl">Access</span><span class="reqBadge" id="reqBadge" hidden></span></button>
       <button class="secBtn" id="tabBtnNotifs" data-sec="notifs"><svg class="secIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 1112 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 004 0"/></svg><span class="secLbl">Notifications</span><span class="reqBadge" id="notifBadge" hidden></span></button>
+      <button class="secBtn" id="tabBtnSettings" data-sec="settings"><svg class="secIco" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg><span class="secLbl">Settings</span></button>
     </nav>
 
     <div class="adminLayout" id="adminLayout">
@@ -1141,22 +1142,7 @@
     <div id="tabPanelAnnouncements" class="tabPanel">
     <p class="limitedNote" id="limitedNote" hidden>You're signed in as <strong>Admin</strong> — you can post announcements below. Full site analytics (visitor IPs, locations, device data) are only visible to the Super Admin.</p>
 
-    <div class="section" id="blkSettings">
-      <div class="sectionHead"><h2><span class="dot" style="background:#F4B860"></span>Site settings</h2></div>
-      <p class="sectionNote">Switches that change how the public site behaves, for everyone.</p>
-      <div class="setCard">
-        <div class="setText">
-          <b>Day &amp; night theme</b>
-          <p id="dnState">Loading…</p>
-        </div>
-        <label class="switch" title="Turn the automatic day / night theme on or off">
-          <input type="checkbox" id="dnToggle" disabled>
-          <span class="switchTrack"><i></i></span>
-        </label>
-      </div>
-      <p class="setHint">On: the site is light after sunrise and dark after sunset (India time), and visitors can switch it by hand from the menu. Off: everyone always sees the day theme and the dark-mode option is hidden.</p>
-      <div class="annMsg" id="dnMsg"></div>
-    </div>
+
 
     <div class="section" id="blkAnnouncements">
       <div class="sectionHead"><h2><span class="dot" style="background:var(--navy)"></span><span id="annFormTitle">Add announcement</span></h2></div>
@@ -1466,6 +1452,25 @@
         <button type="button" class="annDel" id="notifMarkRead">Mark all as read</button>
       </div>
       <div class="annList" id="notifList"><div class="empty">Loading…</div></div>
+    </div>
+    </div>
+
+    <div id="tabPanelSettings" class="tabPanel" hidden>
+    <div class="section" id="blkSettings">
+      <div class="sectionHead"><h2><span class="dot" style="background:#F4B860"></span>Site settings</h2></div>
+      <p class="sectionNote">Switches that change how the public site behaves, for everyone.</p>
+      <div class="setCard">
+        <div class="setText">
+          <b>Day &amp; night theme</b>
+          <p id="dnState">Loading…</p>
+        </div>
+        <label class="switch" title="Turn the automatic day / night theme on or off">
+          <input type="checkbox" id="dnToggle" disabled>
+          <span class="switchTrack"><i></i></span>
+        </label>
+      </div>
+      <p class="setHint">On: the site is light after sunrise and dark after sunset (India time), and visitors can switch it by hand from the menu. Off: everyone always sees the day theme and the dark-mode option is hidden.</p>
+      <div class="annMsg" id="dnMsg"></div>
     </div>
     </div>
 
@@ -1886,7 +1891,7 @@ function stopDashboard(){
 
 /* ---------- navigation: section bar (top) + sub-section rail (left) ---------- */
 let navSuper = false;
-const NAV_PANELS = { analytics: "tabPanelAnalytics", announcements: "tabPanelAnnouncements", events: "tabPanelEvents", requests: "tabPanelRequests", notifs: "tabPanelNotifs", recordings: "tabPanelRecordings" };
+const NAV_PANELS = { analytics: "tabPanelAnalytics", announcements: "tabPanelAnnouncements", events: "tabPanelEvents", requests: "tabPanelRequests", notifs: "tabPanelNotifs", settings: "tabPanelSettings", recordings: "tabPanelRecordings" };
 const NAV = [
   { id: "analytics", btn: "tabBtnAnalytics", title: "Analytics", items: [
     { id: "overview", label: "Overview", panel: "analytics", block: "secOverview" },
@@ -1898,7 +1903,6 @@ const NAV = [
     { id: "announcements", label: "Announcements", panel: "announcements", block: "blkAnnouncements", activity: "annActivity" },
     { id: "annActivity", label: "Announcement activity", panel: "announcements", block: "auditSection", superOnly: true, hidden: true },
     { id: "events", label: "Calendar events", panel: "events", block: "blkEvents", activity: "evActivity" },
-    { id: "settings", label: "Site settings", panel: "announcements", block: "blkSettings" },
     { id: "evActivity", label: "Calendar activity", panel: "events", block: "evAuditSection", superOnly: true, hidden: true }
   ]},
   { id: "recordings", btn: "tabBtnRecordings", title: "Classes", start: "joinLinks", items: [
@@ -1916,6 +1920,9 @@ const NAV = [
   ]},
   { id: "notifs", btn: "tabBtnNotifs", title: "Notifications", items: [
     { id: "notifs", label: "Notifications", panel: "notifs", block: "blkNotifs" }
+  ]},
+  { id: "settings", btn: "tabBtnSettings", title: "Settings", items: [
+    { id: "settings", label: "Site settings", panel: "settings", block: "blkSettings" }
   ]}
 ];
 function showView(secId, itemId){
