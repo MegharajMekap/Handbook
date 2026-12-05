@@ -3745,6 +3745,7 @@
         "auth/user-not-found": "No account found with that email.",
         "auth/email-already-in-use": "An account already exists with that email.",
         "auth/weak-password": "Password should be at least 6 characters.",
+        "auth/multi-factor-auth-required": "This account uses two-step verification. Sign in on the admin page (admin.html) with your authenticator code, then come back here.",
         "auth/invalid-email": "Enter a valid email address."
       };
       authErr.textContent = messages[err.code] || ("Something went wrong: " + err.message);

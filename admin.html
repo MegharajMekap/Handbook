@@ -871,6 +871,15 @@
   .setCard{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
   .setText b{display:block;font:700 15px var(--sans);color:var(--ink)}
   .setText p{margin:3px 0 0;font-size:13px;color:var(--mute)}
+  .mfaBtns{display:flex;gap:8px;flex:none}
+  .mfaSetup{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;font-size:13.5px;line-height:1.6}
+  .mfaSetup ol{margin:0 0 12px;padding-left:20px}
+  .mfaSetup li{margin:6px 0}
+  .mfaQr{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:8px}
+  .mfaQr img{border:1px solid var(--line);border-radius:10px;background:#fff;padding:6px}
+  .mfaQr code{font:600 13px ui-monospace,Menlo,Consolas,monospace;word-break:break-all;background:#F3F6FA;padding:6px 10px;border-radius:8px;max-width:260px}
+  .mfaConfirm{display:flex;gap:8px;flex-wrap:wrap}
+  .mfaConfirm input{width:150px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font:600 16px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em}
   .setHint{margin:10px 2px 0;font-size:12.5px;line-height:1.55;color:var(--mute)}
   .switch{position:relative;flex:none;display:inline-block;width:54px;height:30px;cursor:pointer}
   .switch input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
@@ -902,6 +911,10 @@
         <div class="field" id="passwordField">
           <label for="password">Password</label>
           <input type="password" id="password" autocomplete="current-password" required>
+        </div>
+        <div class="field loginExtra" id="mfaField" hidden>
+          <label for="mfaCode">Authenticator code</label>
+          <input type="text" id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit code">
         </div>
         <div class="field loginExtra" id="reqMessageField">
           <label for="reqMessage">Why do you need access? (optional)</label>
@@ -1471,6 +1484,29 @@
       </div>
       <p class="setHint">On: the site is light after sunrise and dark after sunset (India time), and visitors can switch it by hand from the menu. Off: everyone always sees the day theme and the dark-mode option is hidden.</p>
       <div class="annMsg" id="dnMsg"></div>
+
+      <div id="mfaCard" hidden>
+        <div class="setCard" style="margin-top:22px">
+          <div class="setText">
+            <b>Two-factor authentication</b>
+            <p id="mfaState">Checking…</p>
+          </div>
+          <div class="mfaBtns">
+            <button type="button" class="annDel" id="mfaSetupBtn" disabled>Set up</button>
+            <button type="button" class="annDel" id="mfaOffBtn" hidden>Turn off</button>
+          </div>
+        </div>
+        <div class="mfaSetup" id="mfaSetup" hidden>
+          <ol>
+            <li>Install an authenticator app (Google Authenticator, Microsoft Authenticator, Authy…).</li>
+            <li>Scan this code, or type the key into the app.<div class="mfaQr"><img id="mfaQr" alt="QR code to scan with your authenticator app" width="168" height="168"><code id="mfaKey"></code></div></li>
+            <li>Enter the 6-digit code the app shows, to confirm.</li>
+          </ol>
+          <div class="mfaConfirm"><input type="text" id="mfaSetupCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code"><button type="button" class="annDel" id="mfaConfirmBtn">Confirm</button><button type="button" class="annDel" id="mfaCancelBtn">Cancel</button></div>
+        </div>
+        <p class="setHint">After this is on, signing in to this account always asks for a code from your authenticator app, on every page and device. Keep a way to recover the app: if you lose it, you will need to be removed from the second factor in the Firebase console.</p>
+        <div class="annMsg" id="mfaMsg"></div>
+      </div>
     </div>
     </div>
 
@@ -1557,6 +1593,13 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="qrcode.js"></script>
+<script type="module">
+  /* The compat SDK has no authenticator-app (TOTP) support, so that one class comes from the modular build.
+     It only needs the auth object / session the compat SDK hands it. */
+  import { TotpMultiFactorGenerator } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  window.TotpMFA = TotpMultiFactorGenerator;
+</script>
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyAKdMASnmqGb5A9R0aa4rf4fCSqiWJ3RgU",
@@ -1669,6 +1712,19 @@ function fileAdminRequest(user, message){
   });
 }
 
+// second step of sign-in for accounts with an authenticator app (two-factor)
+let mfaResolver = null;
+function setMfaStep(on){
+  document.getElementById("mfaField").hidden = !on;
+  document.getElementById("passwordField").style.display = on ? "none" : "";
+  document.getElementById("password").required = !on;
+  document.getElementById("mfaCode").required = on;
+  document.getElementById("email").readOnly = on;
+  document.querySelector("#loginWrap h2").textContent = on ? "Two-step verification" : "Admin sign-in";
+  loginBtn.textContent = on ? "Verify" : "Sign in";
+  if(on) document.getElementById("mfaCode").focus(); else document.getElementById("mfaCode").value = "";
+}
+
 // guest on the admin page: sign in with their existing account, file the request, sign out
 function requestAdminAccess(email, password, message){
   let user;
@@ -1760,8 +1816,28 @@ loginForm.addEventListener("submit", function(e){
       });
     return;
   }
+  if(mfaResolver){
+    const code = document.getElementById("mfaCode").value.replace(/\s+/g, "");
+    const hint = mfaResolver.hints.filter(function(h){ return h.factorId === "totp"; })[0] || mfaResolver.hints[0];
+    if(!window.TotpMFA){ loginErr.textContent = "The verification module could not load. Check your connection and reload."; loginErr.classList.add("show"); loginBtn.disabled = false; loginBtn.textContent = "Verify"; return; }
+    mfaResolver.resolveSignIn(window.TotpMFA.assertionForSignIn(hint.uid, code))
+      .then(function(){ mfaResolver = null; setMfaStep(false); })
+      .catch(function(err){
+        loginErr.textContent = err.code === "auth/invalid-verification-code" ? "That code is not correct. Enter the current 6-digit code from your authenticator app."
+          : err.code === "auth/code-expired" || err.code === "auth/user-token-expired" ? "That sign-in expired. Enter your password again."
+          : "Verification failed: " + err.message;
+        loginErr.classList.add("show");
+        if(err.code === "auth/code-expired" || err.code === "auth/user-token-expired"){ mfaResolver = null; setMfaStep(false); }
+      })
+      .finally(function(){ loginBtn.disabled = false; loginBtn.textContent = mfaResolver ? "Verify" : "Sign in"; });
+    return;
+  }
   auth.signInWithEmailAndPassword(email, password)
     .catch(function(err){
+      if(err.code === "auth/multi-factor-auth-required" && err.resolver){
+        mfaResolver = err.resolver; setMfaStep(true);
+        return;
+      }
       loginErr.textContent = err.code === "auth/invalid-credential" || err.code === "auth/wrong-password" || err.code === "auth/user-not-found"
         ? "Incorrect email or password."
         : "Sign-in failed: " + err.message;
@@ -1769,7 +1845,7 @@ loginForm.addEventListener("submit", function(e){
     })
     .finally(function(){
       loginBtn.disabled = false;
-      loginBtn.textContent = "Sign in";
+      loginBtn.textContent = mfaResolver ? "Verify" : "Sign in";
     });
 });
 
@@ -2043,6 +2119,60 @@ function startAnnouncements(){
       dnMsg.className = "annMsg err";
     }).finally(function(){ dnToggle.disabled = false; });
   });
+  /* ---- two-factor authentication (authenticator app), Super Admin only ---- */
+  (function(){
+    const card = document.getElementById("mfaCard");
+    card.hidden = !navSuper;
+    if(!navSuper) return;
+    const stateEl = document.getElementById("mfaState"), msg = document.getElementById("mfaMsg");
+    const setupBtn = document.getElementById("mfaSetupBtn"), offBtn = document.getElementById("mfaOffBtn");
+    const box = document.getElementById("mfaSetup"), codeEl = document.getElementById("mfaSetupCode");
+    let secret = null;
+    const say = function(t, ok){ msg.textContent = t || ""; msg.className = "annMsg" + (t ? (ok ? " ok" : " err") : ""); };
+    const factors = function(){ const u = auth.currentUser; return u ? u.multiFactor.enrolledFactors.filter(function(f){ return f.factorId === "totp"; }) : []; };
+    function refresh(){
+      const on = factors().length > 0;
+      stateEl.textContent = on ? "On · an authenticator app code is needed to sign in" : "Off · sign-in uses only your password";
+      setupBtn.hidden = on; offBtn.hidden = !on; setupBtn.disabled = false;
+    }
+    function fail(err){
+      const c = err && err.code;
+      say(c === "auth/unverified-email" ? "Verify this account's email address first (check your inbox), then try again."
+        : c === "auth/operation-not-allowed" ? "Two-factor is not switched on for this project yet. In the Firebase console go to Authentication → Sign-in method → Multi-factor authentication and enable authenticator app (TOTP). This needs the Identity Platform upgrade."
+        : c === "auth/requires-recent-login" ? "For security, sign out and sign in again, then retry."
+        : c === "auth/invalid-verification-code" ? "That code is not correct. Enter the current 6-digit code from the app."
+        : "Could not complete: " + ((err && err.message) || c));
+    }
+    auth.currentUser.reload().then(refresh, refresh);
+    setupBtn.addEventListener("click", function(){
+      say(""); setupBtn.disabled = true;
+      if(!window.TotpMFA || typeof qrcode !== "function"){ say("The verification module could not load. Reload the page and try again."); setupBtn.disabled = false; return; }
+      const u = auth.currentUser;
+      u.multiFactor.getSession().then(function(session){ return window.TotpMFA.generateSecret(session); }).then(function(sec){
+        secret = sec;
+        const qr = qrcode(0, "M"); qr.addData(sec.generateQrCodeUrl(u.email, "Learn@One")); qr.make();
+        document.getElementById("mfaQr").src = qr.createDataURL(5, 2);
+        document.getElementById("mfaKey").textContent = sec.secretKey;
+        box.hidden = false; codeEl.value = ""; codeEl.focus();
+      }).catch(function(e){ fail(e); setupBtn.disabled = false; });
+    });
+    document.getElementById("mfaCancelBtn").addEventListener("click", function(){ box.hidden = true; secret = null; setupBtn.disabled = false; say(""); });
+    document.getElementById("mfaConfirmBtn").addEventListener("click", function(){
+      if(!secret) return;
+      const code = codeEl.value.replace(/\s+/g, "");
+      if(!/^\d{6}$/.test(code)){ say("Enter the 6-digit code from your app."); return; }
+      auth.currentUser.multiFactor.enroll(window.TotpMFA.assertionForEnrollment(secret, code), "Authenticator app").then(function(){
+        box.hidden = true; secret = null; return auth.currentUser.reload();
+      }).then(function(){ refresh(); say("Two-factor authentication is ON. Next time you sign in you will be asked for a code.", true); }, fail);
+    });
+    offBtn.addEventListener("click", function(){
+      const f = factors()[0]; if(!f) return;
+      if(!confirm("Turn off two-factor authentication? Sign-in will need only your password.")) return;
+      auth.currentUser.multiFactor.unenroll(f).then(function(){ return auth.currentUser.reload(); })
+        .then(function(){ refresh(); say("Two-factor authentication is OFF.", true); }, fail);
+    });
+  })();
+
   /* ---- announcements ---- */
   const annForm = document.getElementById("annForm");
   const annSubmit = document.getElementById("annSubmit");
