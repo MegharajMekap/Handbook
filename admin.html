@@ -1492,6 +1492,7 @@
             <p id="mfaState">Checking…</p>
           </div>
           <div class="mfaBtns">
+            <button type="button" class="annDel" id="mfaVerifyBtn" hidden>Send verification email</button>
             <button type="button" class="annDel" id="mfaSetupBtn" disabled>Set up</button>
             <button type="button" class="annDel" id="mfaOffBtn" hidden>Turn off</button>
           </div>
@@ -2125,6 +2126,7 @@ function startAnnouncements(){
     card.hidden = !navSuper;
     if(!navSuper) return;
     const stateEl = document.getElementById("mfaState"), msg = document.getElementById("mfaMsg");
+    const verifyBtn = document.getElementById("mfaVerifyBtn");
     const setupBtn = document.getElementById("mfaSetupBtn"), offBtn = document.getElementById("mfaOffBtn");
     const box = document.getElementById("mfaSetup"), codeEl = document.getElementById("mfaSetupCode");
     let secret = null;
@@ -2132,23 +2134,37 @@ function startAnnouncements(){
     const factors = function(){ const u = auth.currentUser; return u ? u.multiFactor.enrolledFactors.filter(function(f){ return f.factorId === "totp"; }) : []; };
     function refresh(){
       const on = factors().length > 0;
-      stateEl.textContent = on ? "On · an authenticator app code is needed to sign in" : "Off · sign-in uses only your password";
+      const verified = !!(auth.currentUser && auth.currentUser.emailVerified);
+      stateEl.textContent = on ? "On · an authenticator app code is needed to sign in"
+        : verified ? "Off · sign-in uses only your password"
+        : "Off · first verify your email address (" + (auth.currentUser.email || "") + ")";
       setupBtn.hidden = on; offBtn.hidden = !on; setupBtn.disabled = false;
+      verifyBtn.hidden = on || verified;
     }
     function fail(err){
       const c = err && err.code;
-      say(c === "auth/unverified-email" ? "Verify this account's email address first (check your inbox), then try again."
+      say(c === "auth/unverified-email" ? "Your email is not verified yet. Press Send verification email, open the link in that email, then press Set up again."
         : c === "auth/operation-not-allowed" ? "Two-factor is not switched on for this project yet. In the Firebase console go to Authentication → Sign-in method → Multi-factor authentication and enable authenticator app (TOTP). This needs the Identity Platform upgrade."
         : c === "auth/requires-recent-login" ? "For security, sign out and sign in again, then retry."
         : c === "auth/invalid-verification-code" ? "That code is not correct. Enter the current 6-digit code from the app."
         : "Could not complete: " + ((err && err.message) || c));
     }
     auth.currentUser.reload().then(refresh, refresh);
+    verifyBtn.addEventListener("click", function(){
+      verifyBtn.disabled = true; say("");
+      auth.currentUser.sendEmailVerification().then(function(){
+        say("Verification email sent to " + auth.currentUser.email + ". Open it (check Spam too), click the link, then come back here and press Set up.", true);
+      }).catch(function(err){
+        say(err.code === "auth/too-many-requests" ? "Too many requests. Wait a few minutes and try again." : "Could not send the email: " + (err.message || err.code));
+      }).finally(function(){ verifyBtn.disabled = false; });
+    });
     setupBtn.addEventListener("click", function(){
       say(""); setupBtn.disabled = true;
       if(!window.TotpMFA || typeof qrcode !== "function"){ say("The verification module could not load. Reload the page and try again."); setupBtn.disabled = false; return; }
       const u = auth.currentUser;
-      u.multiFactor.getSession().then(function(session){ return window.TotpMFA.generateSecret(session); }).then(function(sec){
+      // pick up a just-verified email: reload the user and refresh the token the server checks
+      u.reload().then(function(){ return u.getIdToken(true); }).then(function(){ refresh(); if(!u.emailVerified) throw { code: "auth/unverified-email" }; return u.multiFactor.getSession(); })
+      .then(function(session){ return window.TotpMFA.generateSecret(session); }).then(function(sec){
         secret = sec;
         const qr = qrcode(0, "M"); qr.addData(sec.generateQrCodeUrl(u.email, "Learn@One")); qr.make();
         document.getElementById("mfaQr").src = qr.createDataURL(5, 2);
