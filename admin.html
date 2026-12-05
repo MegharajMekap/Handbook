@@ -1909,10 +1909,10 @@ const NAV = [
     { id: "recSummaries", label: "Class summaries", panel: "recordings", block: "blkRecSummaries", group: "After class" }
   ]},
   { id: "access", btn: "tabBtnRequests", title: "Admin access", items: [
-    { id: "requests", label: "Access requests", panel: "requests", block: "blkReqs" },
+    { id: "requests", label: "Access requests", panel: "requests", block: "blkReqs", activity: "history" },
     { id: "admins", label: "Current admins", panel: "requests", block: "blkAdmins" },
     { id: "users", label: "Registered users", panel: "requests", block: "blkUsers" },
-    { id: "history", label: "Request history", panel: "requests", block: "blkHist" }
+    { id: "history", label: "Request history", panel: "requests", block: "blkHist", superOnly: true, hidden: true }
   ]},
   { id: "notifs", btn: "tabBtnNotifs", title: "Notifications", items: [
     { id: "notifs", label: "Notifications", panel: "notifs", block: "blkNotifs" }
