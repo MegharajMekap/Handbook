@@ -912,7 +912,7 @@
           <label for="password">Password</label>
           <input type="password" id="password" autocomplete="current-password" required>
         </div>
-        <div class="field loginExtra" id="mfaField" hidden>
+        <div class="field loginExtra" id="mfaField">
           <label for="mfaCode">Authenticator code</label>
           <input type="text" id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit code">
         </div>
@@ -1716,7 +1716,7 @@ function fileAdminRequest(user, message){
 // second step of sign-in for accounts with an authenticator app (two-factor)
 let mfaResolver = null;
 function setMfaStep(on){
-  document.getElementById("mfaField").hidden = !on;
+  document.getElementById("mfaField").classList.toggle("show", on);
   document.getElementById("passwordField").style.display = on ? "none" : "";
   document.getElementById("password").required = !on;
   document.getElementById("mfaCode").required = on;
