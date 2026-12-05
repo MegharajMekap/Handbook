@@ -176,6 +176,40 @@
   .ffTip.below::after{top:-5px;border-left-color:#D9503F;border-top-color:#D9503F}
   .ffTip.above::after{bottom:-5px;border-right-color:#5B6CF0;border-bottom-color:#5B6CF0}
   @media (prefers-reduced-motion:reduce){.ffTip{transition:none}}
+  /* term / phase chip + its details pop-up (shares the fun-fact pop-up look) */
+  .term{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s ease,box-shadow .2s ease,border-color .2s ease}
+  .term:hover{transform:translateY(-1px);border-color:#C9D3E6;box-shadow:0 10px 22px -12px rgba(22,35,58,.35)}
+  .term:active{transform:scale(.98)}
+  .term:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+  .term::after{content:"";width:7px;height:7px;margin-left:8px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);opacity:.55;flex:none}
+  .tpBox{max-width:480px}
+  .tpList{display:flex;flex-direction:column;gap:10px}
+  .tpCard{border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--card);animation:tpIn .4s cubic-bezier(.2,.8,.25,1) backwards}
+  .tpCard:nth-child(2){animation-delay:.05s}.tpCard:nth-child(3){animation-delay:.1s}.tpCard:nth-child(4){animation-delay:.15s}.tpCard:nth-child(n+5){animation-delay:.2s}
+  @keyframes tpIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .tpCard.cur{border-color:#1E8A4C;background:linear-gradient(135deg,rgba(30,138,76,.09),rgba(30,138,76,.02));box-shadow:0 8px 20px -14px rgba(30,138,76,.7)}
+  .tpCard.done{opacity:.78}
+  .tpTop{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .tpName{font-weight:700;font-size:14.5px;color:var(--ink)}
+  .tpTag{flex:none;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:99px;background:var(--line-soft);color:var(--mute)}
+  .tpCard.cur .tpTag{background:#1E8A4C;color:#fff}
+  .tpCard.next .tpTag{background:#FDE7C8;color:#9A4A06}
+  .tpDates{margin:2px 0 8px;font-size:12.5px;color:var(--mute)}
+  .tpBar{height:5px;border-radius:99px;background:var(--line-soft);overflow:hidden;margin:0 0 10px}
+  .tpBar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#34D399,#1E8A4C)}
+  .tpSubs{display:flex;flex-direction:column;gap:5px}
+  .tpSub{display:flex;align-items:flex-start;gap:9px;font-size:13.5px;color:var(--ink);line-height:1.3}
+  .tpSub .sw{flex:none;width:9px;height:9px;border-radius:50%;margin-top:5px}
+  .tpSub .tpTxt{display:flex;flex-direction:column;min-width:0}
+  .tpSub .fac{font-size:11.5px;color:var(--mute);margin-top:1px}
+  .tpSub .cnt{margin-left:auto;flex:none;font-size:11.5px;font-weight:700;color:var(--navy);background:var(--navy-tint);border-radius:99px;padding:2px 8px}
+  :root[data-theme="dark"] .tpSub .cnt{color:#9DB0FF;background:rgba(157,176,255,.14)}
+  :root[data-theme="dark"] .term:hover{border-color:#343B54}
+  :root[data-theme="dark"] .tpCard{background:#151926;border-color:var(--line)}
+  :root[data-theme="dark"] .tpCard.cur{border-color:rgba(74,222,128,.6);background:linear-gradient(135deg,rgba(74,222,128,.12),rgba(74,222,128,.03))}
+  :root[data-theme="dark"] .tpCard.cur .tpTag{background:#16A34A}
+  :root[data-theme="dark"] .tpCard.next .tpTag{background:rgba(255,184,119,.18);color:#FFB877}
+  @media (prefers-reduced-motion:reduce){.tpCard{animation:none}}
   /* pop-up with every fact (opens when the card is tapped) */
   .ffOverlay{
     position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;
@@ -2316,6 +2350,18 @@
   if(window.ackAccepted) document.getElementById("ackOverlay").hidden = true;
 </script>
 
+<div class="ffOverlay" id="termOverlay" role="dialog" aria-modal="true" aria-labelledby="tpTitle" hidden>
+  <div class="ffBox tpBox">
+    <button class="ffClose" id="tpClose" aria-label="Close" data-tip="Close · Esc"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="ffHead">
+      <span class="ffHeadIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+      <div><h2 id="tpTitle">Programme timeline</h2><p id="tpSub">Batch 2026 · every term and phase</p></div>
+    </div>
+    <div class="tpList" id="tpList"></div>
+    <button class="ffGo" id="tpGo"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Got it</button>
+  </div>
+</div>
+
 <div class="ffOverlay" id="ffOverlay" role="dialog" aria-modal="true" aria-labelledby="ffTitle" hidden>
   <div class="ffBox">
     <button class="ffClose" id="ffClose" aria-label="Close" data-tip="Close · Esc"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -2510,7 +2556,7 @@
     </div>
 
     <div class="termrow">
-      <div class="term" id="termLabel">Batch 2026 · <span id="termName">Term 2 Phase 2</span> <span class="live" id="termState">in progress</span></div>
+      <div class="term" id="termLabel" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Term and phase details">Batch 2026 · <span id="termName">Term 2 Phase 2</span> <span class="live" id="termState">in progress</span></div>
       <div class="clock" id="liveClock"></div>
       <div class="visitorPill" id="visitorPill" hidden>
         <span class="dot" aria-hidden="true"></span>
@@ -4257,7 +4303,71 @@ function updateTermLabel(){
   stEl.textContent = state;
   stEl.className = cls;
 }
-setInterval(() => { if(typeof updateTermLabel === "function") updateTermLabel(); }, 3600000);   // rolls over at the next phase without a reload
+setInterval(() => { if(typeof updateTermLabel === "function") updateTermLabel(); }, 3600000);
+
+/* term / phase pop-up: every phase with its dates, progress and subjects; the current one is highlighted */
+(function(){
+  const chip = document.getElementById("termLabel"), ov = document.getElementById("termOverlay");
+  if(!chip || !ov) return;
+  const list = document.getElementById("tpList"), closeBtn = document.getElementById("tpClose"), goBtn = document.getElementById("tpGo");
+  let lockY = 0;
+  const fmt = d => { const x = d0(d); return x.getDate() + " " + MON[x.getMonth()].slice(0, 3) + (x.getFullYear() !== new Date().getFullYear() ? " " + x.getFullYear() : ""); };
+  function build(){
+    const g = {};
+    RECORDINGS.forEach(r => {
+      if(!r.term) return;
+      const t = g[r.term] || (g[r.term] = { name: r.term, from: r.date, to: r.date, n: 0, held: 0, subs: {} });
+      if(r.date < t.from) t.from = r.date;
+      if(r.date > t.to) t.to = r.date;
+      t.n++; if(endStamp(r) <= Date.now()) t.held++;
+      const s = t.subs[r.subject] || (t.subs[r.subject] = { name: r.subject, first: r.date, n: 0, fac: r.faculty || "" });
+      s.n++; if(r.date < s.first) s.first = r.date;
+      if(!s.fac && r.faculty) s.fac = r.faculty;
+    });
+    const phases = Object.keys(g).map(k => g[k]).sort((a, b) => a.from.localeCompare(b.from));
+    const today = istToday();
+    list.innerHTML = !phases.length ? '<p class="ffNote">The schedule is still loading.</p>' : phases.map(t => {
+      const cur = today >= t.from && today <= t.to, done = t.to < today;
+      const next = !cur && !done && phases.filter(x => x.from > today)[0] === t;
+      const tag = cur ? "In progress" : done ? "Completed" : next ? "Up next" : "Upcoming";
+      const pct = t.n ? Math.round(t.held / t.n * 100) : 0;
+      const subs = Object.keys(t.subs).map(k => t.subs[k]).sort((a, b) => a.first.localeCompare(b.first)).map(s =>
+        '<div class="tpSub"><span class="sw" style="background:' + sub(s.name).color + '"></span><span class="tpTxt"><span>' + esc(s.name) + '</span>' +
+        (s.fac ? '<span class="fac">' + esc(s.fac) + '</span>' : '') + '</span><span class="cnt">' + s.n + ' classes</span></div>').join("");
+      return '<div class="tpCard' + (cur ? " cur" : done ? " done" : next ? " next" : "") + '">' +
+        '<div class="tpTop"><span class="tpName">' + esc(t.name) + '</span><span class="tpTag">' + tag + '</span></div>' +
+        '<div class="tpDates">' + fmt(t.from) + ' – ' + fmt(t.to) + ' · ' + t.n + ' classes' + (cur || done ? ' · ' + t.held + ' held' : '') + '</div>' +
+        (cur ? '<div class="tpBar"><i style="width:' + pct + '%"></i></div>' : '') +
+        '<div class="tpSubs">' + subs + '</div></div>';
+    }).join("");
+  }
+  function open(){
+    if(!ov.hidden) return;
+    build();
+    ov.hidden = false;
+    noticeModalOpen = true;
+    lockY = window.scrollY;
+    document.body.style.position = "fixed"; document.body.style.top = "-" + lockY + "px";
+    document.body.style.left = "0"; document.body.style.right = "0"; document.body.style.overflow = "hidden";
+    goBtn.focus();
+    const c = list.querySelector(".cur"); if(c) setTimeout(() => c.scrollIntoView({ block: "center", behavior: "smooth" }), 250);
+  }
+  function close(){
+    if(ov.hidden) return;
+    ov.hidden = true;
+    noticeModalOpen = false;
+    document.body.style.position = ""; document.body.style.top = ""; document.body.style.left = ""; document.body.style.right = ""; document.body.style.overflow = "";
+    window.scrollTo(0, lockY);
+    chip.focus({ preventScroll: true });
+  }
+  chip.addEventListener("click", open);
+  chip.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); open(); } });
+  closeBtn.addEventListener("click", close);
+  goBtn.addEventListener("click", close);
+  ov.addEventListener("click", e => { if(e.target === ov) close(); });
+  document.addEventListener("keydown", e => { if(!ov.hidden && e.key === "Escape") close(); });
+})();
+   // rolls over at the next phase without a reload
 
 function applyRemoteRecordings(){
   saveJoinCache();
