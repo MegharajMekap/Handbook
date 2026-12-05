@@ -3029,6 +3029,10 @@ const isPending = r => !r.url || r.url.indexOf("PASTE_LINK_HERE") > -1;
    should only appear once the field is hardcoded with the actual
    recorded URL, not just any url. */
 const hasRecordedUrl = r => !isPending(r) && !/zoom\.us\/j\//i.test(r.url);
+/* Two different links per class:
+   r.url  = the RECORDING (Google Drive etc.), admins only, shown on the Recordings tab
+   r.join = the live Zoom JOIN link, public, shown on the calendar and the live banner (rules below) */
+const joinPending = r => !r.join;
 
 
 /* ══════════════════════════════════════════════════════════════
@@ -3333,9 +3337,9 @@ function googleCalUrl(r){
   const start = new Date(r.date + "T" + to24(r.time) + "+05:30");
   const end = new Date(r.date + "T" + to24(r.ends || r.time) + "+05:30");
   const title = r.subject + " — " + r.lecture;
-  const linkLine = r.campus ? "On-campus session" : (r.url ? r.url : "Link to be shared closer to the date");
+  const linkLine = r.campus ? "On-campus session" : (r.join ? r.join : "Link to be shared closer to the date");
   const details = (r.faculty ? r.faculty + "\n" : "") + linkLine + (r.brk ? "\nBreak: " + r.brk : "");
-  const loc = r.campus ? "IIM Kashipur Campus" : (r.url || "");
+  const loc = r.campus ? "IIM Kashipur Campus" : (r.join || "");
   const params = new URLSearchParams({
     action: "TEMPLATE",
     text: title,
@@ -3354,21 +3358,20 @@ const CAMPUS_ICO = '<svg class="calCampusIco" viewBox="0 0 24 24" aria-hidden="t
 const istToday = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });   // "YYYY-MM-DD"
 const isLinkDay = r => r.date === istToday();
 
-// links are only clickable on the day of the class: an upcoming class's link for everyone, and a class that
-// has already finished today shows its recording link to admins only. Links of earlier days are disabled.
-const canOpenLink = r => !r.campus && !isPending(r) && !!r.url && isLinkDay(r) &&
-  (endStamp(r) > Date.now() || !!window.isSuper);
+// the class joining link is only clickable on the day of the class, until the class ends. Later dates say
+// "Coming soon"; links of earlier days / finished classes are greyed out. (Recordings are on the Recordings tab.)
+const canOpenLink = r => !r.campus && !!r.join && isLinkDay(r) && endStamp(r) > Date.now();
 
 function calLinkCell(r){
   if(r.campus) return '<span class="calCampus">' + CAMPUS_ICO + 'On campus</span>';
   const upcoming = endStamp(r) > Date.now();
   if(upcoming && !isLinkDay(r)) return '<span class="calSoon">Coming soon</span>';
-  if(isPending(r) && linksPending()) return '<span class="calLinkLoad" role="status" aria-label="Loading link"></span>';
-  if(isPending(r)) return upcoming ? '<span class="calSoon">Coming soon</span>' : "";
+  if(joinPending(r) && linksPending()) return '<span class="calLinkLoad" role="status" aria-label="Loading link"></span>';
+  if(joinPending(r)) return upcoming ? '<span class="calSoon">Coming soon</span>' : "";
   // a link from an earlier day is shown greyed out and cannot be opened
   if(!upcoming && !isLinkDay(r)) return '<span class="calLinkOff" aria-disabled="true" title="Links can only be opened on the day of the class">Open link</span>';
   if(!canOpenLink(r)) return "";
-  return '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">Open link</a>';
+  return '<a href="' + esc(r.join) + '" target="_blank" rel="noopener">Open link</a>';
 }
 
 function calRow(r){
@@ -3380,7 +3383,7 @@ function calRow(r){
       '<span class="calDateNum">' + d.getDate() + ' ' + MON[d.getMonth()].slice(0,3) + '</span></td>' +
     '<td><span class="calSubjFull" style="color:' + s.color + '">' + esc(r.subject) + '</span>' +
       (canOpenLink(r)
-        ? '<a class="calSubjCode" href="' + esc(r.url) + '" target="_blank" rel="noopener" title="Open class link"'
+        ? '<a class="calSubjCode" href="' + esc(r.join) + '" target="_blank" rel="noopener" title="Open class link"'
         : '<span class="calSubjCode"') +
       ' style="color:' + s.color + ';background:' + s.color + '1A;border-color:' + s.color + '40">' + esc(s.code) +
       (canOpenLink(r) ? '</a>' : '</span>') + '</td>' +
@@ -3397,10 +3400,10 @@ function calChip(r){
   const s = sub(r.subject);
   const playable = canOpenLink(r);
   const live = isLive(r);
-  const statusText = r.campus ? "Offline class · on campus" : (isPending(r) ? calLinkCell(r).replace(/<[^>]+>/g,"") : "");
+  const statusText = r.campus ? "Offline class · on campus" : (joinPending(r) ? calLinkCell(r).replace(/<[^>]+>/g,"") : "");
   const tip = r.subject + " — " + r.lecture + "\n" + slot(r) + (r.faculty ? "\n" + r.faculty : "") + (statusText ? "\n" + statusText : "") + (live ? "\nLive now" : "");
   return '<div class="calChip' + (playable ? ' calChip-link' : '') + (live ? ' calChip-live' : '') + (r.campus ? ' calChip-campus' : '') + '" style="background-color:' + s.color + '"' +
-    ' title="' + esc(tip) + '"' + (playable ? ' data-url="' + esc(r.url) + '"' : '') + '>' +
+    ' title="' + esc(tip) + '"' + (playable ? ' data-url="' + esc(r.join) + '"' : '') + '>' +
     (live ? '<span class="calChipDot" aria-hidden="true"></span>' : '') +
     (r.campus ? CAMPUS_ICO : '') +
     '<span class="calChipText">' + esc(s.code) + '<span class="calChipLecture"> · ' + esc(r.lecture) + '</span> <span class="calChipTime">' + esc(r.time || "") + '</span></span>' +
@@ -4090,7 +4093,8 @@ setTab(startTab());
    (the flag is still named isSuper for historical reasons) */
 /* ── class schedule and recordings, all from Firebase:
    classes           → every class session (public read, no links)
-   recordingUrls     → recording / join links per class (admin/super read only)
+   recordingUrls     → the RECORDING link per class (admin/super read only)
+   joinLinks         → the live Zoom JOIN link of upcoming classes (public read)
    recordingSubjects → subject name, code and colour overrides ── */
 const BASE_SUBJECTS = JSON.parse(JSON.stringify(SUBJECTS));
 const remoteRec = { urls:{}, joins:{}, subs:{}, classes:null, refs:[], urlsReady:false, joinsReady:false, joinsCached:false };
@@ -4112,7 +4116,7 @@ const CLASS_CACHE = "mekapClasses";
 function classFrom(key, v){
   return { _key:key, date:v.date, time:v.time || "", ends:v.ends || "", subject:v.subject, faculty:v.faculty || "",
     lecture:v.lecture || "Session", duration:v.duration || "", term:v.term || "", campus:!!v.campus,
-    thumb:v.thumb || "", brk:v.brk || "", url:"", passcode:"" };
+    thumb:v.thumb || "", brk:v.brk || "", url:"", passcode:"", join:"" };
 }
 try {
   const cached = JSON.parse(localStorage.getItem(CLASS_CACHE) || "null");
@@ -4144,14 +4148,17 @@ function applyRemoteRecordings(){
     const s = remoteRec.subs[k];
     if(s && s.name) SUBJECTS[s.name] = { code: s.code || "—", color: /^#[0-9a-f]{6}$/i.test(s.color || "") ? s.color : "#5D6892" };
   });
-  // links come only from the admin-read recordingUrls node
   const list = remoteRec.classes || [];
+  const zoomJoin = /zoom\.us\/j\//i;
   list.forEach(c => {
-    const o = remoteRec.urls[c._key];
-    const j = remoteRec.joins[c._key];
-    // admin links (recordings or join links) win; everyone else gets the public join link
-    c.url = o && o.url ? o.url : (j && j.url ? j.url : "");
-    c.passcode = o && o.url ? (o.passcode || "") : (j && j.url ? (j.passcode || "") : "");
+    const o = remoteRec.urls[c._key];      // admin-read "recordingUrls": the recording
+    const j = remoteRec.joins[c._key];     // public "joinLinks": the live Zoom link
+    const rec = o && o.url && !zoomJoin.test(o.url) ? o.url : "";
+    c.url = rec;
+    c.passcode = rec ? (o.passcode || "") : "";
+    // older admin entries kept the Zoom link in recordingUrls: still honoured for an upcoming class
+    const legacy = o && o.url && zoomJoin.test(o.url) && endStamp(c) > Date.now() ? o : null;
+    c.join = j && j.url ? j.url : (legacy ? legacy.url : "");
   });
   RECORDINGS.length = 0;
   list.forEach(r => RECORDINGS.push(r));
@@ -4184,7 +4191,7 @@ const fbReady = () => typeof firebase !== "undefined" && firebase.apps && fireba
     });
     remoteRec.classes = items.length ? items : null;
     try {
-      if(items.length) localStorage.setItem(CLASS_CACHE, JSON.stringify(items.map(c => Object.assign({}, c, { url:"", passcode:"" }))));
+      if(items.length) localStorage.setItem(CLASS_CACHE, JSON.stringify(items.map(c => Object.assign({}, c, { url:"", passcode:"", join:"" }))));
       else localStorage.removeItem(CLASS_CACHE);
     } catch(e) {}
     applyRemoteRecordings();
@@ -4488,9 +4495,9 @@ window.mekapSetSuper = function(isSuper){
       // countdown: the drum is full at 15:00 and the water level drops as the start nears
       drumEl.style.setProperty("--p", Math.max(0, Math.min(100, left / SOON_MS * 100)) + "%");
       const showJoin = phase === "near" && !r.campus;
-      const waiting = showJoin && !r.url && linksPending();
+      const waiting = showJoin && !r.join && linksPending();
       loadEl.hidden = !waiting;
-      if(showJoin && r.url){ joinEl.hidden = false; bar.href = r.url; }
+      if(showJoin && r.join){ joinEl.hidden = false; bar.href = r.join; }
       else { joinEl.hidden = true; bar.removeAttribute("href"); }
       bar.hidden = false;
       return;
@@ -4521,11 +4528,11 @@ window.mekapSetSuper = function(isSuper){
       item("Time left", leftText(endStamp(r) - now).replace(/ left$/, ""), !onBreak) +
       '</span>');
     progEl.style.setProperty("--p", Math.max(0, Math.min(100, (now - stamp(r)) / (endStamp(r) - stamp(r)) * 100)) + "%");
-    const waiting = !r.campus && !r.url && linksPending();
+    const waiting = !r.campus && !r.join && linksPending();
     loadEl.hidden = !waiting;
-    if(r.url && !r.campus){
+    if(r.join && !r.campus){
       joinEl.hidden = false;
-      bar.href = r.url;
+      bar.href = r.join;
     } else {
       joinEl.hidden = true;
       bar.removeAttribute("href");

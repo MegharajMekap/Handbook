@@ -643,6 +643,21 @@
     color:var(--mute,#6b7280);cursor:pointer}
   .pwToggle:hover{color:var(--navy,#1B4B8F);background:rgba(0,0,0,.05)}
   .pwToggle:focus-visible{outline:2px solid var(--navy,#1B4B8F);outline-offset:1px}
+  .bulkBox{margin:14px 0 4px;border:1px solid var(--line,#E3E8F1);border-radius:14px;padding:4px 16px 12px;background:var(--card,#fff)}
+  .bulkBox>summary{cursor:pointer;font-weight:700;font-size:14px;padding:12px 0 8px;list-style:none}
+  .bulkBox>summary::-webkit-details-marker{display:none}
+  .bulkBox>summary::before{content:"+";display:inline-grid;place-items:center;width:20px;height:20px;margin-right:8px;border-radius:6px;background:rgba(27,75,143,.1);color:#1B4B8F}
+  .bulkBox[open]>summary::before{content:"\2212"}
+  .bulkBox textarea{width:100%;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.5}
+  .bkRows{margin:12px 0 4px;display:flex;flex-direction:column;gap:6px}
+  .bkRow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:10px;background:rgba(27,75,143,.05);font-size:13px}
+  .bkRow .bkWhat{min-width:0;overflow-wrap:anywhere}
+  .bkRow .bkWhat small{display:block;color:var(--mute,#6B7790);font-size:11.5px}
+  .bkTag{flex:none;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+  .bkTag.ok{background:#DCFCE7;color:#166534}
+  .bkTag.warn{background:#FEF3C7;color:#92400E}
+  .bkTag.bad{background:#FEE2E2;color:#991B1B}
+  .bkTag.skip{background:#E2E8F0;color:#475569}
 </style>
 </head>
 <body>
@@ -980,7 +995,7 @@
     <div id="tabPanelRecordings" class="tabPanel" hidden>
     <div class="section" id="blkRecLinks">
       <div class="sectionHead"><h2><span class="dot" style="background:#0E7490"></span>Recording links</h2></div>
-      <p class="sectionNote">Pick a class below, paste its recording URL and save. It shows on the Recordings tab straight away (admins only).</p>
+      <p class="sectionNote"><strong>Recording</strong> of a class that has happened (Google Drive etc.). Admins only, never public. The live Zoom link for a coming class is a different thing: add it under <strong>Class joining links</strong>.</p>
       <form class="annForm" id="rlForm">
         <div class="evGrid">
           <div class="field wide">
@@ -1001,6 +1016,7 @@
         <button type="button" class="annCancel" id="rlCancel" hidden>Cancel</button>
         <div class="annMsg" id="rlMsg"></div>
       </form>
+
       <div class="histBar">
         <select class="histSearch" id="rlSubject" aria-label="Filter by subject"></select>
         <div class="rangeChips" id="rlStatus" role="group" aria-label="Filter by status">
@@ -1010,6 +1026,55 @@
         </div>
       </div>
       <div class="annList" id="rlList"><div class="empty">Loading…</div></div>
+    </div>
+
+    <div class="section" id="blkJoinLinks">
+      <div class="sectionHead"><h2><span class="dot" style="background:#16A34A"></span>Class joining links</h2></div>
+      <p class="sectionNote">The <strong>Zoom join link</strong> for a class that is still to come. Visitors see it on the calendar only <strong>on the day of the class</strong> (later dates show "Coming soon", finished classes are removed automatically). Recording links are separate, above.</p>
+      <form class="annForm" id="jlForm">
+        <div class="evGrid">
+          <div class="field wide">
+            <label>Selected class</label>
+            <div class="recPicked" id="jlPicked">Choose a class from the list below.</div>
+          </div>
+          <div class="field">
+            <label for="jlUrl">Zoom join link</label>
+            <input type="url" id="jlUrl" placeholder="https://xxxx.zoom.us/j/123456789?pwd=…" maxlength="500" required>
+          </div>
+          <div class="field">
+            <label for="jlPass">Passcode (optional)</label>
+            <input type="text" id="jlPass" maxlength="50" autocomplete="off">
+          </div>
+        </div>
+        <button type="submit" class="annSubmit" id="jlSave" disabled><span>Save joining link</span></button>
+        <button type="button" class="annCancel" id="jlClear" hidden>Remove link</button>
+        <button type="button" class="annCancel" id="jlCancel" hidden>Cancel</button>
+        <div class="annMsg" id="jlMsg"></div>
+      </form>
+      <details class="bulkBox" id="bulkBox">
+        <summary>Paste many joining links at once</summary>
+        <p class="sectionNote">One class per line: the <strong>date</strong>, the <strong>start time</strong> and the <strong>Zoom link</strong>. Add a passcode after the link if there is one, and a subject name only if two classes start at the same time.</p>
+        <form class="annForm" id="bkForm">
+          <div class="field wide">
+            <textarea id="bkText" rows="7" spellcheck="false" placeholder="5 Dec 1:00 PM https://zoom.us/j/123456789?pwd=abc&#10;5 Dec 4:00 PM https://zoom.us/j/987654321 passcode 4821&#10;6 Dec 9:00 AM Accounting https://zoom.us/j/555666777"></textarea>
+          </div>
+          <label class="annCheck"><input type="checkbox" id="bkReplace"> Replace joining links that are already saved</label>
+          <button type="button" class="annSubmit" id="bkPreview"><span>Preview</span></button>
+          <div class="annMsg" id="bkMsg"></div>
+          <div class="bkRows" id="bkRows" hidden></div>
+          <button type="submit" class="annSubmit" id="bkSave" hidden><span>Save all</span></button>
+        </form>
+      </details>
+
+      <div class="histBar">
+        <select class="histSearch" id="jlSubject" aria-label="Filter by subject"></select>
+        <div class="rangeChips" id="jlStatus" role="group" aria-label="Filter by status">
+          <button type="button" class="rangeChip active" data-f="need">Needs link</button>
+          <button type="button" class="rangeChip" data-f="linked">Linked</button>
+          <button type="button" class="rangeChip" data-f="all">All</button>
+        </div>
+      </div>
+      <div class="annList" id="jlList"><div class="empty">Loading…</div></div>
     </div>
 
     <div class="section" id="blkRecSummaries">
@@ -1094,8 +1159,8 @@
             </div>
           </div>
           <div class="field">
-            <label for="rsUrl">Recording / live link (optional)</label>
-            <input type="url" id="rsUrl" placeholder="https://…" maxlength="500">
+            <label for="rsUrl">Zoom joining link (optional)</label>
+            <input type="url" id="rsUrl" placeholder="https://xxxx.zoom.us/j/…" maxlength="500">
           </div>
           <div class="field">
             <label for="rsPass">Passcode (optional)</label>
@@ -1588,6 +1653,7 @@ const NAV = [
     { id: "evActivity", label: "Calendar activity", panel: "events", block: "evAuditSection", superOnly: true }
   ]},
   { id: "recordings", btn: "tabBtnRecordings", title: "Recordings", items: [
+    { id: "joinLinks", label: "Class joining links", panel: "recordings", block: "blkJoinLinks" },
     { id: "recLinks", label: "Recording links", panel: "recordings", block: "blkRecLinks" },
     { id: "recSummaries", label: "Class summaries", panel: "recordings", block: "blkRecSummaries" },
     { id: "recSessions", label: "Add class session", panel: "recordings", block: "blkRecSessions" },
@@ -1867,12 +1933,17 @@ function notifyRecording(action, text){
 
 function startRecordings(){
   let base = { subs: {} };
-  let urls = {}, subs = {};
+  let urls = {}, subs = {}, joins = {};   // urls = recordings (admin-only), joins = public Zoom links
   let classes = [];         // [{ key, val }] — the "classes" node, the whole schedule
   let picked = null;        // { key }
   let editingSession = null;
   let shown = 20;
   let statusFilter = "need";
+  let jlPicked = null, jlShown = 20, jlFilter = "need";
+  const zoomRe = /^https:\/\/([a-z0-9-]+\.)*zoom\.us\/j\/[0-9]/;        // same pattern as the database rule
+  const isZoomUrl = function(u){ return zoomRe.test(u || ""); };
+  const classEnd = function(r){ return new Date(r.date + "T" + (from12(r.ends || r.time) || "23:59")).getTime(); };
+  const classUpcoming = function(r){ return classEnd(r) > Date.now(); };
 
   const $ = function(id){ return document.getElementById(id); };
   function say(el, text, ok){ el.textContent = text; el.className = "annMsg " + (ok ? "ok" : "err"); }
@@ -1892,15 +1963,21 @@ function startRecordings(){
   function sessions(){
     return classes.map(function(e){
       const o = urls[e.key];
-      return { key: e.key, r: e.val, url: (o && o.url) || "", pass: o ? (o.passcode || "") : "", overridden: !!(o && o.url) };
+      // the recording only: an old Zoom link kept in recordingUrls is not a recording
+      const rec = o && o.url && !isZoomUrl(o.url) ? o : null;
+      const j = joins[e.key];
+      return { key: e.key, r: e.val, url: rec ? rec.url : "", pass: rec ? (rec.passcode || "") : "", overridden: !!rec,
+               join: (j && j.url) || "", joinPass: (j && j.passcode) || "" };
     }).sort(function(a, b){ return recStamp(b.r) - recStamp(a.r); });
   }
 
   /* ---------- subject pickers ---------- */
   function fillSubjectSelects(){
     const names = Object.keys(allSubjects()).sort();
-    const rl = $("rlSubject"), rs = $("rsSubject"), rc = $("rcSubject");
-    const rlPrev = rl.value, rsPrev = rs.value, rcPrev = rc.value;
+    const rl = $("rlSubject"), rs = $("rsSubject"), rc = $("rcSubject"), jl = $("jlSubject");
+    const rlPrev = rl.value, rsPrev = rs.value, rcPrev = rc.value, jlPrev = jl.value;
+    jl.innerHTML = '<option value="">All subjects</option>' + names.map(function(n){ return '<option>' + esc(n) + '</option>'; }).join("");
+    if(names.indexOf(jlPrev) > -1) jl.value = jlPrev;
     rc.innerHTML = '<option value="">All subjects</option>' + names.map(function(n){ return '<option>' + esc(n) + '</option>'; }).join("");
     if(names.indexOf(rcPrev) > -1) rc.value = rcPrev;
     rl.innerHTML = '<option value="">All subjects</option>' + names.map(function(n){ return '<option>' + esc(n) + '</option>'; }).join("");
@@ -1978,23 +2055,103 @@ function startRecordings(){
     [].forEach.call($("rlStatus").children, function(c){ c.classList.toggle("active", c === b); });
     renderLinks();
   });
+  /* ---------- 1b. class joining links (public Zoom links of coming classes -> "joinLinks") ---------- */
+  function setJlPicked(p){
+    jlPicked = p;
+    const s = p && sessions().filter(function(x){ return x.key === p.key; })[0];
+    $("jlPicked").innerHTML = s ? sessionLabel(s) : "Choose a class from the list below.";
+    $("jlPicked").classList.toggle("on", !!s);
+    $("jlSave").disabled = !s;
+    $("jlCancel").hidden = !s;
+    $("jlClear").hidden = !s || !s.join;
+    $("jlUrl").value = s ? s.join : "";
+    $("jlPass").value = s ? s.joinPass : "";
+    clearMsg($("jlMsg"));
+    if(s){
+      $("jlForm").scrollIntoView({ behavior: "smooth", block: "center" });
+      $("jlUrl").focus({ preventScroll: true });
+    }
+    renderJoinList();
+  }
+  function renderJoinList(){
+    const sub = $("jlSubject").value;
+    let list = sessions().filter(function(s){
+      if(s.r.campus || !classUpcoming(s.r)) return false;
+      if(sub && s.r.subject !== sub) return false;
+      if(jlFilter === "need") return !s.join;
+      if(jlFilter === "linked") return !!s.join;
+      return true;
+    }).sort(function(a, b){ return recStamp(a.r) - recStamp(b.r); });          // soonest first
+    const el = $("jlList");
+    if(!classes.length){ el.innerHTML = '<div class="empty">No classes found.</div>'; return; }
+    if(!list.length){ el.innerHTML = '<div class="empty">' + (jlFilter === "need" ? "Every coming online class has a joining link." : "No coming classes match.") + '</div>'; return; }
+    const total = list.length;
+    list = list.slice(0, jlShown);
+    el.innerHTML = list.map(function(s){
+      const meta = [esc(s.r.date) + (s.r.time ? " · " + esc(s.r.time) : ""), esc(s.r.faculty || "")].filter(Boolean);
+      meta.push(s.join ? '<span class="tag new">Linked</span>' : '<span class="tag">Needs link</span>');
+      if(s.join) meta.push('<span class="recUrl">' + esc(s.join) + '</span>');
+      return '<div class="annCard' + (jlPicked && jlPicked.key === s.key ? ' editing' : '') + '">' +
+        '<div class="txt"><p>' + esc(s.r.subject) + ' — ' + esc(s.r.lecture) + '</p><div class="meta">' + meta.join(" · ") + '</div></div>' +
+        '<div class="annActions"><button class="annDel annEdit" data-jpick="' + esc(s.key) + '">' + (s.join ? "Edit link" : "Add link") + '</button></div>' +
+      '</div>';
+    }).join("") + (total > list.length ? '<button type="button" class="annDel recMore" id="jlMore">Show more (' + (total - list.length) + ' left)</button>' : "");
+    [].forEach.call(el.querySelectorAll("[data-jpick]"), function(b){
+      b.addEventListener("click", function(){ setJlPicked({ key: b.dataset.jpick }); });
+    });
+    const more = $("jlMore");
+    if(more) more.addEventListener("click", function(){ jlShown += 20; renderJoinList(); });
+  }
+  $("jlSubject").addEventListener("change", function(){ jlShown = 20; renderJoinList(); });
+  $("jlStatus").addEventListener("click", function(e){
+    const b = e.target.closest("[data-f]");
+    if(!b) return;
+    jlFilter = b.dataset.f; jlShown = 20;
+    [].forEach.call($("jlStatus").children, function(c){ c.classList.toggle("active", c === b); });
+    renderJoinList();
+  });
+  $("jlCancel").addEventListener("click", function(){ setJlPicked(null); });
+  $("jlForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    if(!jlPicked) return;
+    const url = $("jlUrl").value.trim(), pass = $("jlPass").value.trim();
+    if(!isZoomUrl(url)){ say($("jlMsg"), "This must be a Zoom join link, like https://xxxx.zoom.us/j/123456789", false); return; }
+    const s = sessions().filter(function(x){ return x.key === jlPicked.key; })[0];
+    if(!s) return;
+    if(!classUpcoming(s.r)){ say($("jlMsg"), "That class has already finished. Joining links are only for coming classes.", false); return; }
+    $("jlSave").disabled = true;
+    db.ref("joinLinks/" + s.key).set({ url: url, passcode: pass || null }).then(function(){
+      notifyRecording("add", s.r.subject + " — " + s.r.lecture + " (joining link)");
+      setJlPicked(null);
+      say($("jlMsg"), "Joining link saved. It shows on the calendar on the day of the class.", true);
+    }).catch(function(err){
+      say($("jlMsg"), "Failed to save: " + err.message, false);
+      $("jlSave").disabled = false;
+    });
+  });
+  $("jlClear").addEventListener("click", function(){
+    if(!jlPicked || !confirm("Remove this joining link?")) return;
+    db.ref("joinLinks/" + jlPicked.key).remove().then(function(){ setJlPicked(null); })
+      .catch(function(err){ say($("jlMsg"), "Failed: " + err.message, false); });
+  });
+
   $("rlCancel").addEventListener("click", function(){ setPicked(null); });
   $("rlForm").addEventListener("submit", function(e){
     e.preventDefault();
     if(!picked) return;
     const url = $("rlUrl").value.trim(), pass = $("rlPass").value.trim();
     if(!isHttps(url)){ say($("rlMsg"), "The link must start with https://", false); return; }
+    if(isZoomUrl(url)){ say($("rlMsg"), "That is a Zoom class link. Add it under Class joining links; this box is for the recording.", false); return; }
     const s = sessions().filter(function(x){ return x.key === picked.key; })[0];
     if(!s) return;
     $("rlSave").disabled = true;
     const wupd = {};
     wupd["recordingUrls/" + s.key] = { url: url, passcode: pass || null, by: currentActor(), ts: firebase.database.ServerValue.TIMESTAMP };
-    wupd["joinLinks/" + s.key] = joinEntry(url, pass, s.r);
     const write = db.ref().update(wupd);
     write.then(function(){
-      notifyRecording("add", s.r.subject + " — " + s.r.lecture + " (link)");
+      notifyRecording("add", s.r.subject + " — " + s.r.lecture + " (recording)");
       setPicked(null);
-      say($("rlMsg"), "Link saved — it is live on the Recordings tab.", true);
+      say($("rlMsg"), "Recording saved — it is live on the Recordings tab (admins only).", true);
     }).catch(function(err){
       say($("rlMsg"), "Failed to save: " + err.message, false);
       $("rlSave").disabled = false;
@@ -2004,39 +2161,148 @@ function startRecordings(){
     if(!picked || !confirm("Remove this link?")) return;
     const s = sessions().filter(function(x){ return x.key === picked.key; })[0];
     if(!s) return;
-    const w = db.ref().update({ ["recordingUrls/" + s.key]: null, ["joinLinks/" + s.key]: null });
+    const w = db.ref().update({ ["recordingUrls/" + s.key]: null });
     w.then(function(){ setPicked(null); }).catch(function(err){ say($("rlMsg"), "Failed: " + err.message, false); });
   });
 
-  /* Public join links: a Zoom *join* link (zoom.us/j/...) for a class that is on now or still to come is
-     also copied to the public "joinLinks" node so every visitor can join. Classes that have already ended
-     are never copied (and are removed), and recording links stay admin-only. `c` is the class
-     ({ date, time, ends }). */
+  /* ---------- bulk paste: many Zoom / recording links at once ----------
+     Each line = date + start time + link (+ optional passcode / subject). Matched to the class with the same
+     date and start time, shown as a preview, then saved exactly like the single-class form. */
+  const BK_MON = { jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,sept:8,oct:9,nov:10,dec:11 };
+  let bkPlan = [];
+  function bkParseLine(line){
+    const out = { line: line };
+    const um = line.match(/https?:\/\/\S+/i);
+    if(!um) return out;
+    out.url = um[0].replace(/[),.;]+$/, "");
+    let rest = line.replace(um[0], " ");
+    const pm = rest.match(/(?:pass(?:code)?|pwd|pw)\s*[:=-]?\s*(\S+)/i);
+    if(pm){ out.pass = pm[1]; rest = rest.replace(pm[0], " "); }
+    const tm = rest.match(/(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?/i);
+    if(tm){
+      let h = +tm[1] % 12; if(tm[3].toLowerCase() === "p") h += 12;
+      out.time = String(h).padStart(2, "0") + ":" + (tm[2] || "00");
+      rest = rest.replace(tm[0], " ");
+    }
+    let dm, y = null, mo = null, d = null;
+    const monOf = function(w){ w = w.toLowerCase(); return BK_MON[w.slice(0, 4)] != null ? BK_MON[w.slice(0, 4)] : BK_MON[w.slice(0, 3)]; };
+    if((dm = rest.match(/(\d{4})-(\d{1,2})-(\d{1,2})/))){
+      y = +dm[1]; mo = +dm[2] - 1; d = +dm[3]; rest = rest.replace(dm[0], " ");
+    } else if((dm = rest.match(/(\d{1,2})(?:st|nd|rd|th)?[\s\-\/]*([A-Za-z]{3,9})\.?(?:[\s,\-\/]+(\d{4}))?/)) && monOf(dm[2]) != null){
+      mo = monOf(dm[2]); d = +dm[1]; y = dm[3] ? +dm[3] : null; rest = rest.replace(dm[0], " ");
+    } else if((dm = rest.match(/([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?(?:[\s,]+(\d{4}))?/)) && monOf(dm[1]) != null){
+      mo = monOf(dm[1]); d = +dm[2]; y = dm[3] ? +dm[3] : null; rest = rest.replace(dm[0], " ");
+    } else if((dm = rest.match(/(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2,4}))?/))){
+      d = +dm[1]; mo = +dm[2] - 1; y = dm[3] ? (+dm[3] < 100 ? 2000 + +dm[3] : +dm[3]) : null; rest = rest.replace(dm[0], " ");
+    }
+    if(d != null){ out.mo = mo; out.d = d; out.y = y; }
+    out.hint = rest.replace(/[^A-Za-z0-9 ]+/g, " ").trim().toLowerCase();
+    return out;
+  }
+  function bkMatch(p){
+    const all = sessions();
+    const cand = all.filter(function(s){
+      const dt = s.r.date.split("-");
+      if(+dt[1] - 1 !== p.mo || +dt[2] !== p.d) return false;
+      if(p.y && +dt[0] !== p.y) return false;
+      return from12(s.r.time) === p.time;
+    });
+    if(cand.length <= 1) return cand;
+    const upcoming = cand.filter(function(s){ return recStamp(s.r) > Date.now() - 86400000; });
+    let pool = upcoming.length ? upcoming : cand;
+    if(p.hint){
+      const words = p.hint.split(/\s+/).filter(function(w){ return w.length > 1; });
+      const hit = pool.filter(function(s){
+        const hay = (s.r.subject + " " + (s.r.lecture || "")).toLowerCase();
+        const code = ((allSubjects()[s.r.subject] || {}).code || "").toLowerCase();
+        return words.some(function(w){ return hay.indexOf(w) > -1 || w === code; });
+      });
+      if(hit.length) pool = hit;
+    }
+    return pool;
+  }
+  function bkBuild(){
+    const replace = $("bkReplace").checked, seen = {};
+    return $("bkText").value.split(/\n+/).map(function(l){ return l.trim(); }).filter(Boolean).map(function(line){
+      const p = bkParseLine(line);
+      const row = { p: p, status: "bad", note: "" };
+      if(!p.url){ row.note = "No link found"; return row; }
+      if(!isZoomUrl(p.url)){ row.note = "Not a Zoom join link (zoom.us/j/...)"; return row; }
+      if(p.d == null || p.time == null){ row.note = "Needs a date and a start time (e.g. 5 Dec 1:00 PM)"; return row; }
+      const m = bkMatch(p);
+      if(!m.length){ row.note = "No class at that date and time"; return row; }
+      if(m.length > 1){ row.note = "Two classes match - add the subject name to the line"; return row; }
+      const s = m[0]; row.s = s;
+      if(s.r.campus){ row.status = "skip"; row.note = "On-campus class (no link needed)"; return row; }
+      if(!classUpcoming(s.r)){ row.status = "skip"; row.note = "Class already finished (joining links are only for coming classes)"; return row; }
+      if(seen[s.key]){ row.status = "skip"; row.note = "Same class appears twice - first line used"; return row; }
+      seen[s.key] = 1;
+      if(s.join && !replace){ row.status = "skip"; row.note = "Already has a joining link (tick Replace to overwrite)"; return row; }
+      row.status = "ok";
+      row.note = "Will be saved as the public joining link";
+      return row;
+    });
+  }
+  function bkRender(rows){
+    const box = $("bkRows");
+    bkPlan = rows.filter(function(r){ return r.status === "ok"; });
+    box.hidden = !rows.length;
+    box.innerHTML = rows.map(function(r){
+      const tag = r.status === "ok" ? '<span class="bkTag ok">Ready</span>' : r.status === "skip" ? '<span class="bkTag skip">Skipped</span>' : '<span class="bkTag bad">Check</span>';
+      const title = r.s ? esc(r.s.r.subject) + ' - ' + esc(r.s.r.lecture) + ' - ' + esc(r.s.r.date) + ' ' + esc(r.s.r.time || "") : esc(r.p.line.slice(0, 70));
+      return '<div class="bkRow"><div class="bkWhat">' + title + '<small>' + esc(r.note) + '</small></div>' + tag + '</div>';
+    }).join("");
+    $("bkSave").hidden = !bkPlan.length;
+    $("bkSave").querySelector("span").textContent = "Save " + bkPlan.length + " link" + (bkPlan.length === 1 ? "" : "s");
+    if(!rows.length) say($("bkMsg"), "Paste at least one line first.", false);
+    else say($("bkMsg"), bkPlan.length + " of " + rows.length + " line" + (rows.length === 1 ? "" : "s") + " ready to save.", bkPlan.length > 0);
+  }
+  $("bkPreview").addEventListener("click", function(){ bkRender(bkBuild()); });
+  $("bkText").addEventListener("input", function(){ $("bkSave").hidden = true; $("bkRows").hidden = true; clearMsg($("bkMsg")); });
+  $("bkForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    const plan = bkBuild().filter(function(r){ return r.status === "ok"; });   // re-check against the latest data
+    if(!plan.length) return;
+    $("bkSave").disabled = true;
+    const upd = {};
+    plan.forEach(function(r){
+      upd["joinLinks/" + r.s.key] = { url: r.p.url, passcode: r.p.pass || null };
+    });
+    db.ref().update(upd).then(function(){
+      notifyRecording("add", plan.length + " class joining link" + (plan.length === 1 ? "" : "s") + " added (bulk)");
+      $("bkText").value = ""; $("bkRows").hidden = true; $("bkSave").hidden = true;
+      say($("bkMsg"), plan.length + " link" + (plan.length === 1 ? "" : "s") + " saved - they are live on the calendar (on each class day).", true);
+    }).catch(function(err){
+      say($("bkMsg"), "Failed to save: " + err.message, false);
+    }).finally(function(){ $("bkSave").disabled = false; });
+  });
+
+  /* Public joining links ("joinLinks") belong to coming classes only. When the admin page opens it tidies up once:
+     - links of classes that have finished (or been deleted) are removed
+     - a Zoom link that an older version kept inside recordingUrls is copied across for a coming class
+     Recording links are never copied anywhere public. */
   function joinEntry(url, pass, c){
-    if(!url || !/^https:\/\/([a-z0-9-]+\.)*zoom\.us\/j\/[0-9]/.test(url)) return null;   // same pattern as the database rule
-    if(!c || !c.date) return null;
-    const endMs = new Date(c.date + "T" + (from12(c.ends || c.time) || "23:59")).getTime();
-    if(!isFinite(endMs) || endMs <= Date.now()) return null;
+    if(!isZoomUrl(url)) return null;
+    if(!c || !c.date || !classUpcoming(c)) return null;
     return { url: url, passcode: pass || null };
   }
-  let joinSynced = false, urlsLoaded = false, classesLoaded = false;
+  let joinSynced = false, urlsLoaded = false, classesLoaded = false, joinsLoaded = false;
   function syncJoinLinks(){
-    // wait until BOTH the admin links and the class list have really loaded, or we could
-    // mistake "not loaded yet" for "no link" and remove public links
-    if(joinSynced || !urlsLoaded || !classesLoaded || !classes.length) return;
+    // wait until everything has really loaded, or "not loaded yet" could look like "no link"
+    if(joinSynced || !urlsLoaded || !classesLoaded || !joinsLoaded || !classes.length) return;
     joinSynced = true;
-    db.ref("joinLinks").once("value").then(function(snap){
-      const have = snap.val() || {}, upd = {};
-      classes.forEach(function(c){
+    const upd = {};
+    classes.forEach(function(c){
+      const cur = joins[c.key];
+      if(cur && !classUpcoming(c.val)) upd["joinLinks/" + c.key] = null;
+      if(!cur){
         const u = urls[c.key];
-        const want = joinEntry(u && u.url, u && u.passcode, c.val);
-        const cur = have[c.key];
-        if(want && (!cur || cur.url !== want.url || (cur.passcode || null) !== want.passcode)) upd["joinLinks/" + c.key] = want;
-        if(!want && cur) upd["joinLinks/" + c.key] = null;
-      });
-      Object.keys(have).forEach(function(k){ if(!classes.some(function(c){ return c.key === k; })) upd["joinLinks/" + k] = null; });
-      if(Object.keys(upd).length) db.ref().update(upd).catch(function(){});
-    }).catch(function(){});
+        const legacy = joinEntry(u && u.url, u && u.passcode, c.val);
+        if(legacy) upd["joinLinks/" + c.key] = legacy;
+      }
+    });
+    Object.keys(joins).forEach(function(k){ if(!classes.some(function(c){ return c.key === k; })) upd["joinLinks/" + k] = null; });
+    if(Object.keys(upd).length) db.ref().update(upd).catch(function(){});
   }
 
   /* ---------- class summaries ----------
@@ -2159,9 +2425,9 @@ function startRecordings(){
       $("rsStart").value = from12(v.time); $("rsEnd").value = from12(v.ends);
       const brk = (v.brk || "").split(/\s*[–-]\s*/);   // stored as "5:15 PM – 5:30 PM"
       $("rsBrkStart").value = from12(brk[0]); $("rsBrkEnd").value = from12(brk[1]);
-      const o = urls[key];
-      $("rsUrl").value = (o && o.url) || "";
-      $("rsPass").value = (o && o.passcode) || "";
+      const j = joins[key];
+      $("rsUrl").value = (j && j.url) || "";
+      $("rsPass").value = (j && j.passcode) || "";
       $("rsCampus").checked = !!v.campus;
       syncDur();
       $("rsForm").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -2178,7 +2444,7 @@ function startRecordings(){
     const url = $("rsUrl").value.trim();
     const start = $("rsStart").value, end = $("rsEnd").value;
     if(!start){ say($("rsMsg"), "Choose a start time.", false); return; }
-    if(url && !isHttps(url)){ say($("rsMsg"), "The link must start with https://", false); return; }
+    if(url && !isZoomUrl(url)){ say($("rsMsg"), "The joining link must be a Zoom link (zoom.us/j/...). Recordings are added under Recording links.", false); return; }
     if(end && recMins(end) <= recMins(start)){ say($("rsMsg"), "End time must be after the start time.", false); return; }
     const bs = $("rsBrkStart").value, be = $("rsBrkEnd").value;
     if(!!bs !== !!be){ say($("rsMsg"), "Set both a break start and a break end, or leave both empty.", false); return; }
@@ -2194,7 +2460,7 @@ function startRecordings(){
     };
     $("rsSubmit").disabled = true;
     const label = payload.subject + " — " + payload.lecture;
-    // schedule fields are public ("classes"); the link and passcode go to the admin-only "recordingUrls"
+    // schedule fields are public ("classes"); the Zoom joining link goes to the public "joinLinks" (coming classes only)
     const link = { url: payload.url, pass: payload.passcode };
     delete payload.url; delete payload.passcode;
     const ref = editingSession ? db.ref("classes/" + editingSession) : db.ref("classes").push();
@@ -2203,7 +2469,6 @@ function startRecordings(){
     if(editingSession) upd["classes/" + ref.key + "/editedBy"] = currentActor();
     else { upd["classes/" + ref.key + "/createdBy"] = currentActor(); upd["classes/" + ref.key + "/ts"] = firebase.database.ServerValue.TIMESTAMP; }
     upd["joinLinks/" + ref.key] = joinEntry(link.url, link.pass, payload);
-    upd["recordingUrls/" + ref.key] = link.url ? { url: link.url, passcode: link.pass, by: currentActor(), ts: firebase.database.ServerValue.TIMESTAMP } : null;
     db.ref().update(upd).then(function(){
       notifyRecording(editingSession ? "edit" : "add", label);
       setSessionEdit(null);
@@ -2221,7 +2486,7 @@ function startRecordings(){
       const meta = [esc(v.date) + (v.time ? " · " + esc(v.time) + (v.ends ? " – " + esc(v.ends) : "") : "")];
       if(v.term) meta.push(esc(v.term));
       if(v.campus) meta.push('<span class="tag">On campus</span>');
-      else meta.push((urls[e.key] && urls[e.key].url) ? '<span class="tag new">Linked</span>' : '<span class="tag">No link</span>');
+      else meta.push((joins[e.key] && joins[e.key].url) ? '<span class="tag new">Joining link</span>' : '<span class="tag">No joining link</span>');
       return '<div class="annCard' + (e.key === editingSession ? ' editing' : '') + '" data-key="' + esc(e.key) + '">' +
         '<div class="txt"><p>' + esc(v.subject) + ' — ' + esc(v.lecture) + '</p><div class="meta">' + meta.join(" · ") + '</div></div>' +
         '<div class="annActions">' +
@@ -2307,10 +2572,11 @@ function startRecordings(){
   function renderAll(){
     fillSubjectSelects();
     if(picked && !sessions().some(function(s){ return s.key === picked.key; })) picked = null;
-    renderLinks(); renderSessions(); renderSubjects(); renderSummaries();
+    renderLinks(); renderJoinList(); renderSessions(); renderSubjects(); renderSummaries();
   }
   loadRecBase().then(function(b){ base = b; renderAll(); });
   trackListener(db.ref("recordingUrls"), function(snap){ urls = snap.val() || {}; urlsLoaded = true; renderAll(); syncJoinLinks(); });
+  trackListener(db.ref("joinLinks"), function(snap){ joins = snap.val() || {}; joinsLoaded = true; renderAll(); syncJoinLinks(); });
   trackListener(db.ref("recordingSubjects"), function(snap){ subs = snap.val() || {}; renderAll(); });
   trackListener(db.ref("classes"), function(snap){
     classes = [];
