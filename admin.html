@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B4B8F">
 <meta name="robots" content="noindex, nofollow">
 <title>Admin · IIM Handbook</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234E86D8'/%3E%3Cstop offset='1' stop-color='%23123568'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 9l17 7.5v11.5c0 12.5-8.3 19.3-17 22-8.7-2.7-17-9.5-17-22V16.5z' fill='none' stroke='white' stroke-width='3.4' stroke-linejoin='round'/%3E%3Cpath d='M24.5 32.5l5.5 5.5 10-10.5' fill='none' stroke='white' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -677,6 +678,169 @@
   .jlTick{display:flex;align-items:center;align-self:stretch;padding-right:2px;cursor:pointer}
   .jlTick input{width:18px;height:18px;accent-color:var(--navy);cursor:pointer}
   .annCard.jlSel{border-color:var(--navy);background:rgba(27,75,143,.05)}
+  /* =====================================================================
+     Admin UI refresh: soft rounded cards, pill navigation. On phones it becomes an app:
+     compact header, bottom tab bar, scrolling pill sub-menu, one-column touch-sized forms.
+     ===================================================================== */
+  body{background:radial-gradient(1200px 500px at 85% -10%,rgba(78,134,216,.14),transparent 60%),radial-gradient(900px 480px at -10% 0%,rgba(147,51,234,.07),transparent 55%),var(--page)}
+  .wrap{max-width:1260px}
+  .topbar{
+    position:sticky;top:0;z-index:40;margin:-36px -22px 20px;padding:14px 22px;border-bottom:1px solid rgba(27,75,143,.1);
+    background:rgba(246,247,250,.82);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);
+  }
+  .topbar h1{font-size:1.45rem}
+  .signout,.homeBtn{border-radius:12px;padding:9px 14px}
+  .secBar{background:transparent;border:0;border-radius:0;padding:0;gap:6px;margin:0 0 16px;overflow-x:auto}
+  .secBtn{border-radius:13px;padding:10px 16px;color:#52627A}
+  .secBtn:hover{background:rgba(27,75,143,.07);color:var(--navy)}
+  .secBtn.active{background:#fff;color:var(--navy);box-shadow:0 1px 2px rgba(22,35,58,.06),0 8px 18px -10px rgba(18,53,104,.35),inset 0 0 0 1px rgba(27,75,143,.1)}
+  .secBtn.active::after{display:none}
+  .secIco{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .adminLayout{background:transparent;border:0;box-shadow:none;border-radius:0;gap:18px;grid-template-columns:236px minmax(0,1fr)}
+  .adminLayout.noSide{grid-template-columns:minmax(0,1fr)}
+  .sideNav{align-self:start;position:sticky;top:86px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:10px;box-shadow:var(--lift)}
+  .sideTitle{padding:8px 12px 8px}
+  .sideGroup{padding:12px 12px 4px}
+  .sideItem{border-radius:12px;padding:11px 14px}
+  .sideItem:hover{background:var(--navy-tint)}
+  .sideItem.active{background:var(--navy-tint);box-shadow:none;color:var(--navy)}
+  .sideItem.active::before{left:0;top:9px;bottom:9px;width:3px;border-radius:3px}
+  .sideItem.hasAct{padding-right:52px}
+  .sideAct{right:10px}
+  .adminMain{background:#fff;border:1px solid var(--line);border-radius:22px;padding:28px 30px 16px;box-shadow:var(--lift)}
+  .field input,.field select,.field textarea{border-radius:12px}
+  .annForm{border-radius:18px}
+  .annCard{border-radius:14px}
+  .annSubmit,.annDel,.annCancel{border-radius:12px}
+
+  /* ---------- phones: an app, not a web page ---------- */
+  @media (max-width:820px){
+    body{-webkit-tap-highlight-color:transparent}
+    .wrap{padding:0 0 calc(92px + env(safe-area-inset-bottom))}
+    #dash.show{display:block}
+    /* compact header */
+    .topbar{margin:0 0 12px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;gap:8px;flex-wrap:nowrap;border-radius:0 0 22px 22px;
+      background:linear-gradient(160deg,#2A5CA6,#123568);border-bottom:0;box-shadow:0 10px 24px -14px rgba(18,53,104,.7)}
+    .brand{gap:10px;min-width:0}
+    .brandLogo{width:40px;height:40px;border-radius:12px}
+    .brandLogo img{padding:5px}
+    .topbar h1{font-size:1.05rem;color:#fff;margin:0;line-height:1.2;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+    .topbar .sub{display:none}
+    .roleBadge{margin-left:0;font-size:10px;padding:2px 8px}
+    .topbarActions{gap:8px;flex:none}
+    .signout,.homeBtn{width:40px;height:40px;padding:0;justify-content:center;border-radius:13px;font-size:0;gap:0;
+      background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);color:#fff}
+    .signout svg,.homeBtn svg{width:18px;height:18px}
+    .signout:hover,.homeBtn:hover{background:rgba(255,255,255,.26);color:#fff;border-color:rgba(255,255,255,.4)}
+    /* bottom tab bar */
+    .secBar{
+      position:fixed;left:0;right:0;bottom:0;z-index:70;margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:2px;
+      justify-content:space-around;overflow:visible;
+      background:rgba(255,255,255,.94);border-top:1px solid var(--line);
+      -webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);
+      box-shadow:0 -10px 26px -14px rgba(22,35,58,.35);
+    }
+    .secBtn{flex:1;min-width:0;flex-direction:column;justify-content:center;gap:3px;padding:7px 2px 6px;font-size:10.5px;font-weight:600;border-radius:14px;-webkit-tap-highlight-color:transparent}
+    .secBtn.active{box-shadow:none;background:var(--navy-tint)}
+    .secIco{width:22px;height:22px}
+    .secLbl{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .secBtn .reqBadge{position:absolute;top:2px;left:calc(50% + 6px);margin:0;min-width:16px;padding:0 4px;font-size:10px;line-height:16px;box-shadow:0 0 0 2px #fff}
+    /* sub-menu: scrolling pills */
+    .adminLayout{display:block}
+    .sideNav{position:static;top:auto;display:flex;flex-direction:row;gap:8px;overflow-x:auto;scrollbar-width:none;
+      padding:2px 14px 12px;background:transparent;border:0;border-radius:0;box-shadow:none}
+    .sideNav::-webkit-scrollbar{display:none}
+    .sideTitle,.sideGroup{display:none}
+    .sideItem,.sideItem.active,.sideItem.hasAct{width:auto;flex:none;white-space:nowrap;border-radius:999px;padding:10px 16px;
+      background:#fff;border:1px solid var(--line);box-shadow:none;color:var(--ink-soft);font-weight:600}
+    .sideItem.active::before{display:none}
+    .sideItem.active{background:var(--navy);border-color:var(--navy);color:#fff}
+    .sideRow{display:flex;flex:none;align-items:center;border-radius:999px;background:#fff;border:1px solid var(--line)}
+    .sideRow .sideItem,.sideRow .sideItem.active{border:0;background:transparent;padding:10px 6px 10px 16px}
+    .sideRow:has(.sideItem.active){background:var(--navy);border-color:var(--navy)}
+    .sideRow .sideItem.active{color:#fff}
+    .sideAct{position:static;transform:none;margin-right:5px;width:32px;height:32px}
+    .sideRow:has(.sideItem.active) .sideAct{color:#fff}
+    .sideRow:has(.sideItem.active) .sideAct.on{background:rgba(255,255,255,.25)}
+    /* content as cards on the page, no big white sheet */
+    .adminMain{background:transparent;border:0;box-shadow:none;border-radius:0;padding:4px 14px 6px}
+    .section{margin-bottom:22px}
+    .section>.sectionHead,.section>.sectionNote{padding:0 2px}
+    .section h2{font-size:1.15rem}
+    .annForm{padding:16px;border-radius:20px}
+    .annCard{padding:14px;border-radius:16px}
+    .statRow{grid-template-columns:1fr 1fr;gap:10px}
+    .chartsGrid{grid-template-columns:1fr}
+    .evGrid,.evRow3,#rsForm .evRow3{grid-template-columns:1fr}
+    .histBar{gap:8px}
+    .histSearch{max-width:none;flex:1 1 100%}
+    .rangeChips{flex-wrap:wrap}
+    .tableWrap{border-radius:16px}
+    /* touch-sized controls; 16px text stops iOS from zooming into a field */
+    .field input,.field select,.field textarea,.histSearch,select,input[type="text"],input[type="url"],input[type="date"],input[type="email"],input[type="password"],textarea{
+      font-size:16px;min-height:46px}
+    textarea{min-height:90px}
+    .annSubmit,.loginGo{width:100%;min-height:48px;font-size:15px;justify-content:center}
+    .annDel,.annCancel{min-height:42px;padding:9px 16px}
+    .annActions{gap:8px}
+    .annCheck{font-size:14px;padding:6px 0}
+    .annCheck input,.jlTick input{width:22px;height:22px}
+    .time12{flex-wrap:nowrap}
+    .jlBar{margin:12px 2px 8px}
+    #loginWrap{padding:calc(20px + env(safe-area-inset-top)) 16px 20px}
+  }
+  @media (max-width:380px){
+    .secBtn{font-size:9.5px}
+    .statRow{grid-template-columns:1fr}
+  }
+
+  /* ---------- motion ---------- */
+  @keyframes adIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes adPop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+  @keyframes adSlide{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+  @keyframes adPulse{0%,100%{opacity:.55}50%{opacity:1}}
+  @keyframes adSheen{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+  @keyframes adBoxIn{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+  .loginBox{animation:adBoxIn .6s cubic-bezier(.2,.9,.25,1.08)}
+  .topbar{animation:adSlide .5s ease}
+  .tabPanel:not([hidden]){animation:adIn .45s cubic-bezier(.2,.8,.25,1)}
+  .section:not(.navHide){animation:adIn .45s cubic-bezier(.2,.8,.25,1)}
+  .annList>.annCard,.annList>.empty{animation:adIn .42s cubic-bezier(.2,.8,.25,1) backwards}
+  .annList>*:nth-child(2){animation-delay:.04s}.annList>*:nth-child(3){animation-delay:.08s}.annList>*:nth-child(4){animation-delay:.12s}
+  .annList>*:nth-child(5){animation-delay:.16s}.annList>*:nth-child(6){animation-delay:.2s}.annList>*:nth-child(n+7){animation-delay:.24s}
+  .annList>.empty{animation:adPulse 1.6s ease-in-out infinite}
+  .annCard{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease,background .2s ease}
+  .annCard:hover{transform:translateY(-2px);box-shadow:0 1px 2px rgba(22,35,58,.05),0 14px 28px -14px rgba(18,53,104,.35)}
+  .sideItem{transition:background .18s ease,color .18s ease,transform .18s ease,padding .18s ease}
+  .sideItem:hover:not(.active){transform:translateX(3px)}
+  .sideItem.active::before{animation:adPop .35s ease}
+  .secBtn{transition:background .25s ease,color .2s ease,box-shadow .25s ease,transform .15s ease}
+  .secBtn:active{transform:scale(.95)}
+  .secBtn.active .secIco{animation:adPop .45s cubic-bezier(.34,1.56,.64,1)}
+  .annSubmit,.loginGo{position:relative;overflow:hidden;transition:transform .18s ease,box-shadow .2s ease,filter .2s ease}
+  .annSubmit::after,.loginGo::after{content:"";position:absolute;inset:0;transform:translateX(-120%);
+    background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%);transition:transform .6s ease}
+  .annSubmit:hover:not(:disabled)::after,.loginGo:hover:not(:disabled)::after{transform:translateX(120%)}
+  .annSubmit:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 14px 26px -12px rgba(18,53,104,.7)}
+  .annSubmit:active:not(:disabled),.loginGo:active:not(:disabled){transform:scale(.97)}
+  .annDel,.annCancel,.rangeChip,.signout,.homeBtn{transition:transform .15s ease,background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease}
+  .annDel:hover,.annCancel:hover{transform:translateY(-1px)}
+  .field input:focus,.field select:focus,.field textarea:focus,.histSearch:focus{border-color:var(--navy);box-shadow:0 0 0 4px rgba(27,75,143,.14);background:#fff}
+  .field input,.field select,.field textarea,.histSearch{transition:border-color .18s ease,box-shadow .2s ease,background .2s ease}
+  .annMsg.ok,.annMsg.err{animation:adSlide .3s ease}
+  .annCheck input,.jlTick input{transition:transform .15s ease}
+  .annCheck input:checked,.jlTick input:checked{animation:adPop .3s ease}
+  .jlSel{transition:background .2s ease,border-color .2s ease}
+  .stat{animation:adIn .5s cubic-bezier(.2,.8,.25,1) backwards}
+  .statRow>.stat:nth-child(2){animation-delay:.05s}.statRow>.stat:nth-child(3){animation-delay:.1s}.statRow>.stat:nth-child(4){animation-delay:.15s}
+  .roleBadge{background-size:200% 200%;animation:adSheen 6s ease infinite}
+  @media (max-width:820px){
+    .topbar{background-size:220% 220%;animation:adSlide .5s ease,adSheen 14s ease infinite}
+    .secBar{animation:adIn .5s ease backwards .1s}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+  }
 </style>
 </head>
 <body>
@@ -729,11 +893,11 @@
     </div>
 
     <nav class="secBar" id="tabBar" aria-label="Sections">
-      <button class="secBtn" id="tabBtnAnalytics" data-sec="analytics">Analytics</button>
-      <button class="secBtn" id="tabBtnContent" data-sec="content">Content</button>
-      <button class="secBtn" id="tabBtnRecordings" data-sec="recordings">Classes</button>
-      <button class="secBtn" id="tabBtnRequests" data-sec="access" hidden>Admin access <span class="reqBadge" id="reqBadge" hidden></span></button>
-      <button class="secBtn" id="tabBtnNotifs" data-sec="notifs">Notifications <span class="reqBadge" id="notifBadge" hidden></span></button>
+      <button class="secBtn" id="tabBtnAnalytics" data-sec="analytics"><svg class="secIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span class="secLbl">Analytics</span></button>
+      <button class="secBtn" id="tabBtnContent" data-sec="content"><svg class="secIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="secLbl">Content</span></button>
+      <button class="secBtn" id="tabBtnRecordings" data-sec="recordings"><svg class="secIco" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="secLbl">Classes</span></button>
+      <button class="secBtn" id="tabBtnRequests" data-sec="access" hidden><svg class="secIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span class="secLbl">Access</span><span class="reqBadge" id="reqBadge" hidden></span></button>
+      <button class="secBtn" id="tabBtnNotifs" data-sec="notifs"><svg class="secIco" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 1112 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 004 0"/></svg><span class="secLbl">Notifications</span><span class="reqBadge" id="notifBadge" hidden></span></button>
     </nav>
 
     <div class="adminLayout" id="adminLayout">
@@ -1704,6 +1868,12 @@ function showView(secId, itemId){
       '<button type="button" class="sideAct' + (onAct ? ' on' : '') + '" data-sec="' + sec.id + '" data-item="' + act.id + '" title="' + act.label + '" aria-label="' + act.label + '">' + ACT_ICON + '</button></div>';
   }).join("");
   side.firstChild.textContent = sec.title;
+  // phones: keep the open item centred in the scrolling pill menu
+  const cur = side.querySelector(".sideItem.active");
+  if(cur && side.scrollWidth > side.clientWidth && side.clientWidth){
+    const rr = (cur.closest(".sideRow") || cur).getBoundingClientRect(), sr = side.getBoundingClientRect();
+    side.scrollLeft += rr.left - sr.left - (sr.width - rr.width) / 2;
+  }
   side.hidden = items.length < 2;
   document.getElementById("adminLayout").classList.toggle("noSide", items.length < 2);
 }
