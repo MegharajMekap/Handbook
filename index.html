@@ -2668,6 +2668,54 @@
     .termHead,.rail .dnum,.rail .mon{font-family:"Manrope",sans-serif}
     .card h3{font-family:"Manrope",sans-serif;font-weight:700}
   }
+  /* ---------- calendar in the portal look: white cards, soft tints, navy / blue / teal ---------- */
+  .calMonthCard,.caltable{border-radius:14px;box-shadow:none;border:1px solid var(--line);background:var(--card)}
+  .calMonthHeader,.caltable th.calTblHead{background:var(--card);color:var(--navy);border-bottom:1px solid var(--line)}
+  .calMonthHeader .calMonthYear,.calTblHead .calTblYear{color:var(--mute);opacity:1}
+  .calHeadBtn{background:#EDF4FF;color:#3B82F6}
+  .calHeadBtn:hover:not(:disabled){background:#DCEAFF}
+  .calDow{background:#F8FAFC;color:var(--mute);border-bottom:1px solid var(--line)}
+  .calDow:nth-child(7n+1),.calDow:nth-child(7n){color:var(--mute)}
+  .calGrid{background:var(--line)}
+  .calCell:nth-child(7n+1),.calCell:nth-child(7n){background:var(--card)}
+  .calCell:hover{background:#F8FAFC;transform:none;box-shadow:none}
+  .calToday{background:var(--navy);box-shadow:0 0 0 3px #E3EEFB}
+  .calChip:not(.calChip-event):not(.calChip-done){
+    background:color-mix(in srgb,var(--c,#3B82F6) 13%,#fff);color:var(--c,#3B82F6);
+    box-shadow:inset 3px 0 0 var(--c,#3B82F6);padding-left:7px;
+  }
+  .calChip:not(.calChip-event):not(.calChip-done) .calChipAdd{background:color-mix(in srgb,var(--c,#3B82F6) 18%,transparent);color:var(--c,#3B82F6)}
+  .calChip:not(.calChip-event):not(.calChip-done) .calChipAdd:hover{background:color-mix(in srgb,var(--c,#3B82F6) 30%,transparent)}
+  .calChip:not(.calChip-event):not(.calChip-done) .calChipDot{background:var(--c,#3B82F6)}
+  .calChip-campus:not(.calChip-event):not(.calChip-done){
+    background-image:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c,#3B82F6) 16%,transparent) 0 3px,transparent 3px 7px);
+    box-shadow:inset 3px 0 0 var(--c,#3B82F6),inset 0 0 0 1px color-mix(in srgb,var(--c,#3B82F6) 35%,transparent);
+  }
+  .calChip-link:hover:not(.calChip-event){transform:translateY(-1px);box-shadow:inset 3px 0 0 var(--c,#3B82F6),0 4px 10px -4px rgba(30,58,95,.3)}
+  .calChip-done{background:#EEF2F7;color:#94A3B8}
+  .caltable th{background:#F8FAFC;color:var(--mute);border-bottom:1px solid var(--line)}
+  .caltable tbody tr:nth-child(even){background:transparent}
+  .caltable tbody tr:hover{background:#F8FAFC}
+  .caltable td a{color:#3B82F6;font-weight:600;text-decoration:none}
+  .caltable td a:hover{text-decoration:underline}
+  .calBtn{background:var(--card);border:1px solid var(--line);color:var(--ink-soft);border-radius:9px}
+  .calBtn:hover{border-color:#3B82F6;color:#3B82F6;background:#EDF4FF}
+  .calSlot{background:#EDF4FF;color:var(--navy)}
+  .calBrk{background:#FFF1EE;color:#D9695A}
+  .calPastBtn{border-radius:10px}
+  :root[data-theme="dark"] .calMonthHeader,:root[data-theme="dark"] .caltable th.calTblHead{background:var(--card);color:#E4E9FF}
+  :root[data-theme="dark"] .calHeadBtn{background:rgba(99,130,255,.16);color:#9DB0FF}
+  :root[data-theme="dark"] .calDow,:root[data-theme="dark"] .caltable th{background:#151A2B;color:var(--mute)}
+  :root[data-theme="dark"] .calCell:nth-child(7n+1),:root[data-theme="dark"] .calCell:nth-child(7n){background:#0F121B}
+  :root[data-theme="dark"] .calChip:not(.calChip-event):not(.calChip-done){
+    background:color-mix(in srgb,var(--c,#3B82F6) 24%,#12151F);color:color-mix(in srgb,var(--c,#3B82F6) 40%,#fff);
+  }
+  :root[data-theme="dark"] .calChip:not(.calChip-event):not(.calChip-done) .calChipAdd{background:color-mix(in srgb,var(--c,#3B82F6) 32%,transparent);color:color-mix(in srgb,var(--c,#3B82F6) 30%,#fff)}
+  :root[data-theme="dark"] .caltable td a{color:#7FB0FF}
+  :root[data-theme="dark"] .calBtn{background:#12151F}
+  :root[data-theme="dark"] .calBtn:hover{background:rgba(99,130,255,.14);color:#9DB0FF;border-color:#5A78F0}
+  :root[data-theme="dark"] .calSlot{background:#1A2033;color:var(--ink-soft)}
+  :root[data-theme="dark"] .calBrk{background:rgba(240,138,163,.14);color:#F5A3B6}
 </style>
 <script>
 /* app feel: block pinch zoom, Ctrl + wheel and Ctrl +/-/0 zoom (also covers iOS, which ignores user-scalable=no) */
@@ -3973,7 +4021,7 @@ function calChip(r){
   const live = isLive(r);
   const statusText = r.campus ? "Offline class · on campus" : (joinPending(r) ? calLinkCell(r).replace(/<[^>]+>/g,"") : "");
   const tip = r.subject + " — " + r.lecture + "\n" + slot(r) + (r.faculty ? "\n" + r.faculty : "") + (statusText ? "\n" + statusText : "") + (live ? "\nLive now" : "");
-  return '<div class="calChip' + (playable ? ' calChip-link' : '') + (live ? ' calChip-live' : '') + (r.campus ? ' calChip-campus' : '') + '" style="background-color:' + s.color + '"' +
+  return '<div class="calChip' + (playable ? ' calChip-link' : '') + (live ? ' calChip-live' : '') + (r.campus ? ' calChip-campus' : '') + '" style="--c:' + s.color + '"' +
     ' title="' + esc(tip) + '"' + (playable ? ' data-url="' + esc(r.join) + '"' : '') + '>' +
     (live ? '<span class="calChipDot" aria-hidden="true"></span>' : '') +
     (r.campus ? CAMPUS_ICO : '') +
@@ -4092,7 +4140,7 @@ function calGhostChip(r){
   const s = sub(r.subject);
   const done = endStamp(r) <= Date.now(); // same rule as the main grid: finished classes are grey
   return '<div class="calChip calChip-ghost' + (done ? ' calChip-done' : '') + (r.campus ? ' calChip-campus' : '') + '"' +
-    (done ? '' : ' style="background-color:' + s.color + '"') + '>' +
+    (done ? '' : ' style="--c:' + s.color + '"') + '>' +
     (r.campus ? CAMPUS_ICO : '') +
     '<span class="calChipText">' + esc(s.code) + '<span class="calChipLecture"> · ' + esc(sessionFrac(r)) + '</span></span></div>';
 }
