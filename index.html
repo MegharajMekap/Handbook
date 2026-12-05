@@ -2810,6 +2810,22 @@
   }
   /* the fun-fact chip no longer shows on the home page (its pop-up code stays dormant) */
   #funFact,.funfact,#ffOverlay{display:none!important}
+  /* calendar headers: the same navy-to-teal gradient as the hero card */
+  .calMonthHeader,.caltable th.calTblHead{
+    background:radial-gradient(circle at 94% -40%,transparent 0 56px,rgba(255,255,255,.14) 57px 58px,transparent 59px 90px,rgba(255,255,255,.09) 91px 92px,transparent 93px),
+      linear-gradient(112deg,#1E3A5F 0%,#285581 62%,#2A7185 100%);
+    color:#fff;border-bottom:0;
+  }
+  .calMonthHeader .calMonthName,.calTblHead .calTblTitle{color:#fff}
+  .calMonthHeader .calMonthYear,.calTblHead .calTblYear{color:rgba(255,255,255,.72)}
+  .calHeadBtn{background:rgba(255,255,255,.16);color:#fff}
+  .calHeadBtn:hover:not(:disabled){background:rgba(255,255,255,.3)}
+  :root[data-theme="dark"] .calMonthHeader,:root[data-theme="dark"] .caltable th.calTblHead{
+    background:radial-gradient(circle at 94% -40%,transparent 0 56px,rgba(255,255,255,.1) 57px 58px,transparent 59px 90px,rgba(255,255,255,.06) 91px 92px,transparent 93px),
+      linear-gradient(112deg,#1C2A52 0%,#233A72 62%,#1F5F7D 100%);
+    color:#fff;
+  }
+  :root[data-theme="dark"] .calHeadBtn{background:rgba(255,255,255,.14);color:#fff}
 </style>
 <script>
 /* app feel: block pinch zoom, Ctrl + wheel and Ctrl +/-/0 zoom (also covers iOS, which ignores user-scalable=no) */
