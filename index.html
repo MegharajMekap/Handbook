@@ -1218,6 +1218,12 @@
     animation:newFlash 1.2s ease-in-out infinite;
     line-height:0;   /* the raised flag must not make the marquee line taller than the loading placeholder */
   }
+  /* type chip next to "New" for an announcement that comes from a calendar event: same colour as in the calendar */
+  .notice-typeflag{
+    font-size:9.5px;font-weight:700;letter-spacing:.03em;
+    color:#fff;border-radius:3px;padding:1px 5px;margin-left:5px;line-height:0;
+  }
+  .noticeSlide .notice-typeflag{position:relative;top:-1px}
   .notice-dot{margin:0 22px;opacity:.5}
   @keyframes noticeScroll{
     from{transform:translateX(-50%)}
@@ -3730,6 +3736,7 @@ if(typeof firebase !== "undefined" && firebase.apps && firebase.apps.length){
         link: /^https?:\/\//i.test(v.link || "") ? v.link : "" });
     });
     CAL_EVENTS = items;
+    window.dispatchEvent(new Event("mekap-events"));   // the announcement strip shows each event's type
     try { localStorage.setItem(EVENT_CACHE, JSON.stringify(items)); } catch(e) {}
     if(!document.getElementById("panel-calendar").hidden) renderCalendar();
     calSyncDone("events");
@@ -4258,12 +4265,22 @@ window.mekapSetSuper = function(isSuper){
       const items = [];
       snap.forEach(function(child){
         const v = child.val();
-        items.push({ key: child.key, text: v.text, expires: v.expires || null, isNew: !!v.isNew });
+        items.push({ key: child.key, text: v.text, expires: v.expires || null, isNew: !!v.isNew, fromEvent: v.fromEvent || "" });
       });
       dynamicNotices = items;
       tick();
     });
   }
+
+  // the calendar event type of an announcement made from an event (Quiz, Deadline, Holiday, ...), looked up live
+  function typeChip(n){
+    const ev = n.fromEvent && CAL_EVENTS.filter(e => e.key === n.fromEvent)[0];
+    if(!ev) return { key: "", html: "" };
+    const t = EVENT_TYPES[ev.type] || EVENT_TYPES.event;
+    const label = ev.type === "other" ? "Other" : t.label;
+    return { key: label, html: '<sup class="notice-typeflag" style="background:' + t.color + '">' + esc(label) + '</sup>' };
+  }
+  window.addEventListener("mekap-events", () => { if(loaded) tick(); });
 
   function activeNotices(){
     const now = Date.now();
@@ -4274,11 +4291,11 @@ window.mekapSetSuper = function(isSuper){
     if(!loaded) return;   // still showing the placeholder
     const active = activeNotices();
     if(!active.length){ bar.hidden = true; return; }
-    const key = active.map(n => n.text + (n.isNew ? "*" : "")).join("|");
+    const key = active.map(n => n.text + (n.isNew ? "*" : "") + "#" + typeChip(n).key).join("|");
     if(key !== shownKey){
       shownKey = key;
       const itemsHtml = active.map(n => '<span class="notice-item">' + esc(n.text) +
-        (n.isNew ? '<sup class="notice-newflag">New</sup>' : '') + '</span>').join('<span class="notice-dot">•</span>');
+        (n.isNew ? '<sup class="notice-newflag">New</sup>' : '') + typeChip(n).html + '</span>').join('<span class="notice-dot">•</span>');
       track.innerHTML = '<span class="notice-half">' + itemsHtml + '<span class="notice-dot">•</span></span>' +
                          '<span class="notice-half">' + itemsHtml + '<span class="notice-dot">•</span></span>';
     }
@@ -4326,7 +4343,7 @@ window.mekapSetSuper = function(isSuper){
     if(!active.length) return;
     slideCount = active.length;
     modalTrack.innerHTML = active.map(n => '<div class="noticeSlide"><p>' + esc(n.text) +
-      (n.isNew ? '<sup class="notice-newflag">New</sup>' : '') + '</p></div>').join("");
+      (n.isNew ? '<sup class="notice-newflag">New</sup>' : '') + typeChip(n).html + '</p></div>').join("");
     dotsBox.innerHTML = active.map((n, i) => '<button class="noticeDot" data-i="' + i + '" aria-label="Notice ' + (i + 1) + '"></button>').join("");
     navBox.hidden = slideCount < 2;
     [].forEach.call(dotsBox.children, d => d.addEventListener("click", () => goToSlide(+d.dataset.i)));
