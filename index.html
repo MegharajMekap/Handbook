@@ -2256,6 +2256,23 @@
 <script>
 /* app feel: block pinch zoom, Ctrl + wheel and Ctrl +/-/0 zoom (also covers iOS, which ignores user-scalable=no) */
 (function(){
+  /* hard refresh: forget the locally saved class / event / link lists and any cache storage, then load the page
+     again under a one-time address so the browser cannot answer from its HTTP cache. The "?_r=" is tidied away on load. */
+  try{
+    if(/[?&]_r=/.test(location.search)){
+      var u0 = new URL(location.href); u0.searchParams.delete("_r");
+      history.replaceState(null, "", u0.pathname + u0.search + u0.hash);
+    }
+  }catch(e){}
+  window.mekapHardRefresh = function(){
+    try{ ["mekapClasses", "mekapJoinLinks", "mekapEvents"].forEach(function(k){ localStorage.removeItem(k); }); }catch(e){}
+    var go = function(){
+      try{ var u = new URL(location.href); u.searchParams.set("_r", Date.now()); location.replace(u.toString()); }
+      catch(e){ location.reload(); }
+    };
+    if(window.caches && caches.keys) caches.keys().then(function(ks){ return Promise.all(ks.map(function(k){ return caches.delete(k); })); }).then(go, go);
+    else go();
+  };
   var off = { passive: false };
   ["gesturestart", "gesturechange", "gestureend"].forEach(function(t){ document.addEventListener(t, function(e){ e.preventDefault(); }, off); });
   document.addEventListener("touchmove", function(e){ if(e.touches && e.touches.length > 1) e.preventDefault(); }, off);
@@ -5120,7 +5137,8 @@ window.mekapSetSuper = function(isSuper){
   actSignOut.addEventListener("click", function(){ closeMenu(); document.getElementById("signOutBtn").click(); });
 
   document.getElementById("actRefresh").addEventListener("click", function(){
-    location.href = location.pathname;
+    closeMenu();
+    window.mekapHardRefresh();
   });
   document.getElementById("actTheme").addEventListener("click", function(){
     // a manual switch holds until the next sunrise / sunset
@@ -5482,7 +5500,7 @@ window.mekapSetSuper = function(isSuper){
       el.classList.remove("ready"); el.classList.add("spin");
       el.innerHTML = '<svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-6.2-8.55"/></svg>';
       el.style.opacity = 1; el.style.transform = "translateY(" + 14 + "px)";
-      setTimeout(function(){ location.reload(); }, 650);
+      setTimeout(function(){ window.mekapHardRefresh(); }, 650);
     } else {
       el.style.opacity = 0; el.style.transform = "translateY(-70px)";
     }
