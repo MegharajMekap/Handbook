@@ -2658,6 +2658,16 @@
     .livebar.soon .lb-drum{width:26px;height:42px}
     .livebar.soon{padding-bottom:12px}
   }
+  /* phone: Calendar / Recordings / Notes use exactly the Home-screen type (Manrope headings, DM Sans text) */
+  input,button,select,textarea{font-family:inherit}
+  @media (max-width:640px){
+    .tabpanel h2{font:800 21px/1.2 "Manrope",sans-serif;letter-spacing:-.7px;color:var(--ink)}
+    .tabpanel h2 .calCount,.tabpanel h2 small{font:500 12px "DM Sans",sans-serif;letter-spacing:0}
+    .tabpanel .calMonthTitle,.calMonthTitle{font-family:"Manrope",sans-serif;font-weight:700;letter-spacing:-.3px}
+    .tabpanel .sub,.tabpanel .calLegend{font-family:"DM Sans",sans-serif}
+    .termHead,.rail .dnum,.rail .mon{font-family:"Manrope",sans-serif}
+    .card h3{font-family:"Manrope",sans-serif;font-weight:700}
+  }
 </style>
 <script>
 /* app feel: block pinch zoom, Ctrl + wheel and Ctrl +/-/0 zoom (also covers iOS, which ignores user-scalable=no) */
