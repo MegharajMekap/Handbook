@@ -476,10 +476,7 @@
   body:not(.signedIn) #tabBtn-summary{display:none}
   body.calOnly[data-activetab="summary"] .masthead-foot .controls{display:flex!important}
   body.calOnly[data-activetab="summary"] .masthead-foot{padding:0 0 24px}
-  body[data-activetab="recordings"]{--zone-bg:#FFF7EF}
-  body[data-activetab="notes"]{--zone-bg:#EEFBF7}
-  body[data-activetab="calendar"]{--zone-bg:#F8F1FD}
-  body[data-activetab="summary"]{--zone-bg:#EEF4FF}
+  /* one background for every tab (no per-tab tint) */
   @media (max-width:520px){
     /* a little more breathing room inside the tinted panel, so the calendar and table don't hug its edges */
     .tabThemeZone{padding:14px 14px 22px;margin:0 -8px;border-radius:22px}
@@ -1866,14 +1863,12 @@
   body{-webkit-tap-highlight-color:transparent;text-rendering:optimizeLegibility}
 
   /* soft colour wash behind the faint grid */
+  /* one flat background everywhere: just the faint grid, no coloured glows */
   body::before{
     background-image:
-      radial-gradient(60rem 32rem at 8% -6%,rgba(78,134,216,.13),transparent 62%),
-      radial-gradient(48rem 28rem at 96% 2%,rgba(168,120,232,.10),transparent 60%),
-      radial-gradient(40rem 26rem at 70% 38%,rgba(249,155,80,.07),transparent 62%),
       linear-gradient(to right, rgba(27,75,143,.045) 1px, transparent 1px),
       linear-gradient(to bottom, rgba(27,75,143,.045) 1px, transparent 1px);
-    background-size:auto,auto,auto,36px 36px,36px 36px;
+    background-size:36px 36px,36px 36px;
   }
 
   /* masthead */
@@ -2031,12 +2026,8 @@
   :root[data-theme="dark"] html{scrollbar-color:#2E3548 transparent}
   /* soft aurora glow at the top + a barely-there dot grid */
   :root[data-theme="dark"] body::before{
-    background-image:
-      radial-gradient(56rem 30rem at 6% -8%,rgba(99,112,255,.20),transparent 62%),
-      radial-gradient(46rem 26rem at 98% 0%,rgba(186,104,255,.13),transparent 60%),
-      radial-gradient(40rem 24rem at 62% 42%,rgba(34,211,238,.06),transparent 64%),
-      radial-gradient(rgba(150,165,230,.10) 1px,transparent 1.4px);
-    background-size:auto,auto,auto,26px 26px;
+    background-image:radial-gradient(rgba(150,165,230,.10) 1px,transparent 1.4px);
+    background-size:26px 26px;
   }
 
   /* ----- surfaces ----- */
@@ -2060,7 +2051,6 @@
   :root[data-theme="dark"] .tab:hover:not([aria-selected="true"]){background:rgba(255,255,255,.06)}
   :root[data-theme="dark"] .tabcount{background:#232940;color:var(--ink-soft);box-shadow:none}
   :root[data-theme="dark"] .tab[aria-selected="true"] .tabcount{background:var(--dk-fill);color:#fff}
-  :root[data-theme="dark"] body[data-activetab="recordings"]{--zone-bg:#0D0B10}
   :root[data-theme="dark"] .tabThemeZone{background:transparent}
 
   /* ----- search, subject filter, menus ----- */
@@ -2304,7 +2294,6 @@
   .heroArt,.heroBtn,.statStrip,.sbBrand,.sbHelp{display:none}
   @media (min-width:901px){
     :root{--sbw:272px}
-    body{background:radial-gradient(900px 420px at 80% -8%,rgba(124,140,248,.16),transparent 62%),var(--page)}
     .wrap{margin-left:var(--sbw);max-width:none;padding:26px clamp(24px,3vw,56px) 80px}
     body.calOnly:not(.signedIn) .wrap{margin-left:0}
     /* sidebar: flush left, full height, under the live banner / notice strip */
@@ -2319,7 +2308,7 @@
       box-shadow:0 1px 2px rgba(22,35,58,.06),0 12px 26px -14px rgba(18,53,104,.45),inset 0 0 0 1px rgba(22,35,58,.07)}
     .sbBrand b{display:block;font-family:var(--serif);font-size:1.12rem;color:var(--ink)}
     .sbBrand span{display:block;font-size:12px;color:var(--mute);margin-top:1px}
-    .tabThemeZone{display:block;margin:0;padding:22px 26px 32px}
+    .tabThemeZone{display:block;margin:0;padding:0 0 32px;background:none}
     .tab{padding:10px 12px;border-radius:14px;gap:14px;font-size:14.5px;font-weight:600;color:var(--ink-soft)}
     .tab[aria-selected="true"]{color:var(--ink);font-weight:700}
     .tabIconWrap{width:38px;height:38px;border-radius:12px;background:linear-gradient(150deg,#3A3F8F,#1D2259)!important;box-shadow:0 8px 16px -8px rgba(29,34,89,.8)}
@@ -2345,10 +2334,8 @@
     .hero{
       display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,340px);align-items:center;gap:20px;
       padding:30px 36px;border-radius:26px;margin-bottom:18px;position:relative;overflow:hidden;
-      background:linear-gradient(120deg,#F4F1FC 0%,#EAF0FF 60%,#E7F1FF 100%);
-      border:1px solid rgba(27,75,143,.1);box-shadow:var(--lift);
+      background:var(--card);border:1px solid var(--line);box-shadow:var(--lift);
     }
-    .hero::after{content:"";position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(closest-side,rgba(124,140,248,.28),transparent)}
     .heroText{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;position:relative;z-index:1}
     .heroText .standfirst{font-size:clamp(1.5rem,2.3vw,2.1rem);line-height:1.2;margin:2px 0;max-width:24ch}
     .heroBtn{display:inline-flex;margin-top:6px;border:0;border-radius:12px;padding:12px 20px;background:linear-gradient(160deg,#2B2562,#1B1745);color:#fff;font:700 13.5px var(--sans);cursor:pointer;
@@ -2379,7 +2366,6 @@
     .stBar b{position:absolute;top:-22px;transform:translateX(-50%);font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:#fff;color:#2A2160;left:0;transition:left .8s cubic-bezier(.2,.8,.25,1)}
     :root[data-theme="dark"] .tabs{background:var(--card)}
     :root[data-theme="dark"] .tabIndicator{background:rgba(255,255,255,.07)}
-    :root[data-theme="dark"] .hero{background:linear-gradient(120deg,#171B30,#1A1F3A 60%,#1B2342);border-color:var(--line)}
     :root[data-theme="dark"] .heroBtn{background:var(--dk-fill)}
     :root[data-theme="dark"] .stCard{background:var(--card)}
     :root[data-theme="dark"] .stCard.dark{background:linear-gradient(150deg,#3A3F8F,#252A66)}
