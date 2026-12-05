@@ -2294,7 +2294,7 @@
   .pTop,.pSide,.sbBrand,.sbLabel,.sbBottom,.heroBtn{display:none}
   .heroArt{display:none}
   .statStrip{display:none}
-  @media (min-width:901px){
+  @media (min-width:641px){
     :root{--sbw:244px;--serif:"Manrope","Segoe UI",system-ui,sans-serif;--sans:"DM Sans","Segoe UI",system-ui,sans-serif}
     :root:not([data-theme="dark"]){
       --page:#F8FAFC;--card:#FFFFFF;--line:#E8EDF3;--line-soft:#F0F3F6;--ink:#334155;--ink-soft:#475569;--mute:#64748B;
@@ -2444,40 +2444,38 @@
     :root[data-theme="dark"] .sbBrand img{background:#fff}
     @media (prefers-reduced-motion:reduce){.stCard{animation:none}}
   }
-  @media (min-width:901px) and (max-width:1180px){
+  @media (min-width:641px) and (max-width:1180px){
     .pGrid{grid-template-columns:1fr}
     .statStrip{grid-template-columns:repeat(2,1fr)}
     .heroArt{display:none}
   }
-  /* tablet: a slim icon rail on the left (names show on hover / long press), cards stack like on a phone */
+  /* tablet (portrait and small landscape): the same portal look, with the sidebar shrunk to a slim icon rail */
   @media (min-width:641px) and (max-width:900px){
-    /* same palette and fonts as the laptop portal look */
-    :root{--serif:"Manrope","Segoe UI",system-ui,sans-serif;--sans:"DM Sans","Segoe UI",system-ui,sans-serif}
-    :root:not([data-theme="dark"]){
-      --page:#F8FAFC;--card:#FFFFFF;--line:#E8EDF3;--line-soft:#F0F3F6;--ink:#334155;--ink-soft:#475569;--mute:#64748B;
-      --navy:#1E3A5F;--navy-deep:#16304F;--navy-tint:#EDF4FF;
-    }
-    body{font-family:var(--sans)}
-    .tabIconWrap{background:none!important;box-shadow:none!important;transform:none!important;color:inherit;width:22px;height:22px}
-    .tabIcon{stroke:currentColor;width:20px;height:20px}
-    .tab{color:#74849A}
-    .tab[aria-selected="true"]{color:#3B82F6}
-    .tabIcon [fill="#fff"]{fill:currentColor}
-    .tabIndicator{background:#EDF4FF;border:0;box-shadow:none}
-    .tabIndicator::before{background:#3B82F6}
-    .tabcount{background:#E5F8F5;color:#119889;box-shadow:0 0 0 2px var(--card)}
-    .wrap{max-width:none;padding-left:18px;padding-right:18px}
-    .tabThemeZone{grid-template-columns:76px minmax(0,1fr);column-gap:14px;margin:0;padding:16px 12px 24px}
-    .tabs{padding:10px 8px;top:14px}
-    .tabs::before{display:none}
-    .tab{justify-content:center;padding:9px 0;gap:0}
+    :root{--sbw:78px}
+    .tabs{padding:16px 10px 14px}
+    .sbBrand{padding:0 0 18px;justify-content:center}
+    .sbBrand>div{display:none}
+    .sbBrand img{width:46px;height:46px}
+    .sbLabel,.sbHelp{display:none}
+    .tab{justify-content:center;padding:12px 0;gap:0}
     .tabMetaRow{display:block;flex:none}
     .tabLabel,.tab .newflag{display:none}
-    .tabcount{position:absolute;top:1px;right:3px;min-width:17px;height:17px;font-size:10px;box-shadow:0 0 0 2px var(--card)}
+    .tabcount{position:absolute;top:2px;right:7px;padding:0 5px;line-height:16px;font-size:9.5px;box-shadow:0 0 0 2px var(--card)}
     .tabcount:empty{display:none}
-    .tabIndicator{left:6px!important;width:calc(100% - 12px)!important}
-    .tabIndicator::before{top:10px;bottom:10px}
-    .group{grid-template-columns:1fr;gap:14px;padding:24px 0}
+    .sbProfile{justify-content:center;padding:14px 0 0}
+    .sbWho,.sbProfile svg{display:none}
+    .pTop{padding:0 22px;height:68px}
+    .pSearch{width:170px}
+    .pGrid{padding:20px 22px 4px;gap:16px}
+    .tabThemeZone{padding:4px 22px 30px}
+    .hero{min-height:180px;padding:22px 24px}
+    .heroArt{right:28px;height:150px;width:150px}
+    .statStrip{grid-template-columns:repeat(4,1fr);gap:10px}
+    .stCard{padding:13px 12px;gap:9px}
+    .stCard b{font-size:18px}
+    .stIco{width:34px;height:34px}
+    .pSide{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+    .group{grid-template-columns:1fr;gap:14px;padding:22px 0}
     .rail{position:static;display:flex;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px}
     .rail .dnum{font-size:1.9rem}
     .rail .cnt{border:none;padding:0;margin:0 0 0 auto}
