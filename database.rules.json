@@ -62,6 +62,13 @@
         ".validate": "!newData.exists() || (newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 2000)"
       }
     },
+    "appSettings": {
+      ".read": true,
+      ".write": "auth != null && root.child('roles').child(auth.uid).exists()",
+      "dayNightTheme": {
+        ".validate": "newData.isBoolean()"
+      }
+    },
     "users": {
       ".read": "auth != null && root.child('roles').child(auth.uid).val() == 'super'",
       "$uid": {

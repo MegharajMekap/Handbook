@@ -36,7 +36,9 @@
     try{ var o = JSON.parse(localStorage.getItem(KEY)); if(o && (o.t === "dark" || o.t === "light") && o.until > ms) return o; }catch(e){}
     return null;
   }
-  function current(ms){ var o = override(ms); return o ? o.t : (isNight(ms) ? "dark" : "light"); }
+  // an admin can switch the day / night theme off for everyone: then it is always the day theme
+  function enabled(){ try{ return localStorage.getItem("mekapDayNight") !== "0"; }catch(e){ return true; } }
+  function current(ms){ if(!enabled()) return "light"; var o = override(ms); return o ? o.t : (isNight(ms) ? "dark" : "light"); }
   function apply(){
     var t = current(Date.now());
     if(t === "dark") root.setAttribute("data-theme", "dark"); else root.removeAttribute("data-theme");
@@ -47,6 +49,8 @@
   try{ localStorage.removeItem("theme"); }catch(e){}     // the old permanent choice no longer applies
   window.mekapTheme = {
     apply: apply, current: current, isNight: isNight, nextChange: nextChange, sun: sun,
+    enabled: enabled,
+    setEnabled: function(on){ try{ localStorage.setItem("mekapDayNight", on ? "1" : "0"); }catch(e){} },
     hasOverride: function(){ return !!override(Date.now()); },
     setOverride: function(t){
       var now = Date.now();
@@ -6078,12 +6082,14 @@ window.mekapSetSuper = function(isSuper){
   var root = document.documentElement;
 
   function isDark(){ return root.getAttribute("data-theme") === "dark"; }
-  var T = window.mekapTheme, themeAuto = document.getElementById("actThemeAuto"), themeTimer = null;
+  var T = window.mekapTheme, themeAuto = document.getElementById("actThemeAuto"), themeBtn = document.getElementById("actTheme"), themeTimer = null;
   function syncTheme(){
     themeLabel.textContent = isDark() ? "Light mode" : "Dark mode";
     var meta = document.querySelector('meta[name="theme-color"]');
     if(meta) meta.setAttribute("content", isDark() ? "#0A0C13" : "#1B4B8F");
-    themeAuto.hidden = !(T && T.hasOverride());
+    var on = !T || T.enabled();                                  // admin switch: day / night theme on or off
+    themeBtn.hidden = !on;
+    themeAuto.hidden = !(on && T && T.hasOverride());
   }
   // switch by itself at the next sunrise / sunset while the page stays open (and when it is reopened)
   function followSun(){
@@ -6097,6 +6103,13 @@ window.mekapSetSuper = function(isSuper){
   window.addEventListener("pageshow", followSun);
   syncTheme();
   followSun();
+  // follow the admin's "Day & night theme" setting (public setting in the database)
+  if(typeof firebase !== "undefined" && firebase.apps && firebase.apps.length){
+    firebase.database().ref("appSettings/dayNightTheme").on("value", function(snap){
+      T.setEnabled(snap.val() !== false);
+      followSun();
+    }, function(){});
+  }
 
   function closeMenu(){
     menu.hidden = true;

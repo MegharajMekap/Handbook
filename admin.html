@@ -868,6 +868,18 @@
     padding:9px 10px 9px 16px;border-radius:14px;background:#1E3A5F;color:#fff;font-size:13px;font-weight:600;box-shadow:0 18px 34px -14px rgba(18,36,72,.7)}
   .updBar[hidden]{display:none}
   .updBar button{border:0;border-radius:9px;padding:7px 14px;background:#F4B860;color:#3A2504;font:700 12.5px var(--sans);cursor:pointer}
+  .setCard{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+  .setText b{display:block;font:700 15px var(--sans);color:var(--ink)}
+  .setText p{margin:3px 0 0;font-size:13px;color:var(--mute)}
+  .setHint{margin:10px 2px 0;font-size:12.5px;line-height:1.55;color:var(--mute)}
+  .switch{position:relative;flex:none;display:inline-block;width:54px;height:30px;cursor:pointer}
+  .switch input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+  .switchTrack{position:absolute;inset:0;border-radius:99px;background:#CBD5E1;transition:background .2s ease}
+  .switchTrack i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(15,23,42,.3);transition:transform .22s cubic-bezier(.3,.9,.3,1.2)}
+  .switch input:checked+.switchTrack{background:linear-gradient(135deg,#3B82F6,#14B8A6)}
+  .switch input:checked+.switchTrack i{transform:translateX(24px)}
+  .switch input:disabled{cursor:default}.switch input:disabled+.switchTrack{opacity:.55}
+  .switch input:focus-visible+.switchTrack{outline:2px solid var(--navy);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -1128,6 +1140,23 @@
 
     <div id="tabPanelAnnouncements" class="tabPanel">
     <p class="limitedNote" id="limitedNote" hidden>You're signed in as <strong>Admin</strong> — you can post announcements below. Full site analytics (visitor IPs, locations, device data) are only visible to the Super Admin.</p>
+
+    <div class="section" id="blkSettings">
+      <div class="sectionHead"><h2><span class="dot" style="background:#F4B860"></span>Site settings</h2></div>
+      <p class="sectionNote">Switches that change how the public site behaves, for everyone.</p>
+      <div class="setCard">
+        <div class="setText">
+          <b>Day &amp; night theme</b>
+          <p id="dnState">Loading…</p>
+        </div>
+        <label class="switch" title="Turn the automatic day / night theme on or off">
+          <input type="checkbox" id="dnToggle" disabled>
+          <span class="switchTrack"><i></i></span>
+        </label>
+      </div>
+      <p class="setHint">On: the site is light after sunrise and dark after sunset (India time), and visitors can switch it by hand from the menu. Off: everyone always sees the day theme and the dark-mode option is hidden.</p>
+      <div class="annMsg" id="dnMsg"></div>
+    </div>
 
     <div class="section" id="blkAnnouncements">
       <div class="sectionHead"><h2><span class="dot" style="background:var(--navy)"></span><span id="annFormTitle">Add announcement</span></h2></div>
@@ -1869,6 +1898,7 @@ const NAV = [
     { id: "announcements", label: "Announcements", panel: "announcements", block: "blkAnnouncements", activity: "annActivity" },
     { id: "annActivity", label: "Announcement activity", panel: "announcements", block: "auditSection", superOnly: true, hidden: true },
     { id: "events", label: "Calendar events", panel: "events", block: "blkEvents", activity: "evActivity" },
+    { id: "settings", label: "Site settings", panel: "announcements", block: "blkSettings" },
     { id: "evActivity", label: "Calendar activity", panel: "events", block: "evAuditSection", superOnly: true, hidden: true }
   ]},
   { id: "recordings", btn: "tabBtnRecordings", title: "Classes", start: "joinLinks", items: [
@@ -1983,6 +2013,29 @@ function logAudit(entry){
 }
 
 function startAnnouncements(){
+
+  /* ---- site settings: day & night theme on / off (database "appSettings/dayNightTheme", default on) ---- */
+  const dnToggle = document.getElementById("dnToggle"), dnState = document.getElementById("dnState"), dnMsg = document.getElementById("dnMsg");
+  function dnShow(on){
+    dnToggle.checked = on;
+    dnState.textContent = on ? "On · light by day, dark at night (India time)" : "Off · everyone sees the day theme";
+  }
+  trackListener(db.ref("appSettings/dayNightTheme"), function(snap){
+    dnShow(snap.val() !== false);
+    dnToggle.disabled = false;
+  }, function(){ dnState.textContent = "Could not read the setting. Publish the latest database rules."; });
+  dnToggle.addEventListener("change", function(){
+    const on = dnToggle.checked;
+    dnToggle.disabled = true; dnMsg.className = "annMsg";
+    db.ref("appSettings/dayNightTheme").set(on).then(function(){
+      dnMsg.textContent = on ? "Day & night theme is ON for everyone." : "Day & night theme is OFF. Everyone now sees the day theme.";
+      dnMsg.className = "annMsg ok";
+    }).catch(function(err){
+      dnShow(!on);
+      dnMsg.textContent = "Could not save: " + err.message + " (publish the latest database rules)";
+      dnMsg.className = "annMsg err";
+    }).finally(function(){ dnToggle.disabled = false; });
+  });
   /* ---- announcements ---- */
   const annForm = document.getElementById("annForm");
   const annSubmit = document.getElementById("annSubmit");
