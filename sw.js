@@ -14,7 +14,7 @@ self.addEventListener("push", (e) => {
     const p = e.data && e.data.json();
     d = (p && p.data) || p || {};
   } catch (err) {}
-  const title = d.title || "IIM Handbook";
+  const title = d.title || "Learn@One";
   e.waitUntil(self.registration.showNotification(title, {
     body: d.body || "",
     icon: "logo.jpg",

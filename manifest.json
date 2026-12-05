@@ -1,7 +1,7 @@
 {
-  "name": "IIM Handbook",
-  "short_name": "IIM Handbook",
-  "description": "Executive MBA Handbook",
+  "name": "Learn@One",
+  "short_name": "Learn@One",
+  "description": "Learn@One · Your Digital Campus @ one place · IIM Kashipur Executive MBA",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
