@@ -2511,6 +2511,120 @@
     :root[data-theme="dark"] .tabs{background:rgba(18,21,31,.92);border-top-color:var(--line);box-shadow:0 -10px 30px -12px rgba(0,0,0,.7)}
     :root[data-theme="dark"] .tabcount,:root[data-theme="dark"] .newflag{box-shadow:0 0 0 2px #12151F}
   }
+  /* ---------- phone: "Northstar" mobile portal (reference: portal-mobile) ---------- */
+  .pBrand,.pWelcome{display:none}
+  #tabBtn-home{display:none}
+  @media (max-width:640px){
+    :root{--serif:"Manrope","Segoe UI",system-ui,sans-serif;--sans:"DM Sans","Segoe UI",system-ui,sans-serif}
+    :root:not([data-theme="dark"]){
+      --page:#F4F7FB;--card:#FFFFFF;--line:#E8EDF3;--line-soft:#F0F3F6;--ink:#334155;--ink-soft:#475569;--mute:#64748B;
+      --navy:#1E3A5F;--navy-deep:#16304F;--navy-tint:#EDF4FF;
+    }
+    body{font-family:var(--sans)}
+    #tabBtn-home{display:flex}
+    /* header */
+    .wrap{padding:0 0 calc(98px + env(safe-area-inset-bottom))}
+    .pTop{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 8px) 20px 8px;background:var(--card);border-bottom:1px solid var(--line);min-height:58px}
+    .pBrand{display:flex;align-items:center;gap:9px}
+    .pBrand img{width:34px;height:34px;border-radius:11px;object-fit:contain;background:#fff;padding:3px;box-shadow:0 0 0 1px var(--line)}
+    .pBrand b{font:800 16px "Manrope",sans-serif;color:var(--navy);letter-spacing:-.4px}
+    .crumb,.pSearch{display:none}
+    .pTopAct{display:flex;align-items:center;gap:16px}
+    .pBell{position:relative;border:0;background:none;color:#64778F;padding:4px;display:grid;place-items:center;cursor:pointer}
+    .pBell svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .pBell i{position:absolute;top:2px;right:2px;width:8px;height:8px;border-radius:50%;background:#F17E6A;border:2px solid var(--card)}
+    .pBell.none i{display:none}
+    .pAvatar{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:0;background:#DBEAFE;color:#315987;font:700 11px var(--sans);text-transform:uppercase;cursor:pointer}
+    /* the dashboard only lives on the Home tab */
+    .pGrid{display:none;padding:20px 18px 6px}
+    body[data-activetab="home"] .pGrid{display:block}
+    body[data-activetab="home"] .masthead-foot{display:none}
+    .pLeft{display:block}
+    .pWelcome{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+    .pWelcome h2{font:800 21px "Manrope",sans-serif;letter-spacing:-.7px;margin:0 0 5px;color:var(--ink)}
+    .pWelcome p{font-size:12px;color:var(--mute);margin:0}
+    .pDate{color:#72839A;font-size:10px;font-weight:600;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;white-space:nowrap}
+    .masthead{padding:0}
+    .headrow{display:none}
+    /* hero */
+    .hero{display:block;position:relative;overflow:hidden;border-radius:17px;padding:20px;color:#fff;margin-bottom:15px;
+      background:linear-gradient(115deg,#1E3A5F,#285581 66%,#2A7185)}
+    .hero::after{content:"";position:absolute;width:190px;height:190px;border:1px solid rgba(255,255,255,.13);border-radius:50%;right:-52px;top:-76px;box-shadow:0 0 0 25px rgba(255,255,255,.03),0 0 0 50px rgba(255,255,255,.03);pointer-events:none}
+    .hero::before{content:"✦";position:absolute;right:22px;bottom:8px;font-size:62px;opacity:.55;transform:rotate(-12deg);color:#F6C978;pointer-events:none}
+    .heroText{display:flex;flex-direction:column;align-items:flex-start;gap:8px;position:relative;z-index:1}
+    .heroText>*{margin:0!important}
+    .hero .termrow{gap:6px 10px}
+    .hero .term{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:#fff;box-shadow:none;font-size:11.5px;padding:7px 11px}
+    .hero .term .live,.hero .term .upnext{color:#8CF0D9}
+    .hero .clock,.hero .visitorPill{display:none}
+    .heroText .standfirst{color:#fff;font:700 19px/1.22 "Manrope",sans-serif;letter-spacing:-.3px;max-width:240px}
+    .heroText .standfirst *{color:inherit}
+    .heroBtn{display:inline-flex;margin-top:4px;border:0;background:#fff;color:#1E3A5F!important;font:700 11px var(--sans);padding:9px 12px;border-radius:8px;cursor:pointer}
+    .masthead .funfact{margin-top:2px}
+    /* stats: a swipeable row */
+    .statStrip{display:flex;gap:9px;overflow-x:auto;margin:0 -18px 19px;padding:0 18px 3px;scrollbar-width:none}
+    .statStrip::-webkit-scrollbar{display:none}
+    .stCard{flex:1 0 118px;min-width:118px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;align-items:flex-start;gap:0}
+    .stCard small{display:block;font-size:10px;color:#8A99AA;margin-top:9px}
+    .stCard b{display:block;font:700 18px "Manrope",sans-serif;color:var(--ink);margin-top:2px}
+    .stIco{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;flex:none}
+    .stIco svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .stIco.blue{background:#EDF4FF;color:#3B82F6}.stIco.teal{background:#E7F8F5;color:#14B8A6}.stIco.amber{background:#FFF5E6;color:#F59E0B}
+    .stBar{height:4px;border-radius:8px;background:#EDF1F5;margin-top:7px;overflow:hidden;width:100%}
+    .stBar i{display:block;height:100%;width:0;background:#5A9AF5;border-radius:8px}
+    .stCard>div{min-width:0;width:100%}
+    /* cards */
+    .pSide{display:flex;flex-direction:column;gap:13px;padding:0;margin-top:2px}
+    body:not([data-activetab="home"]) .pSide{display:none}
+    .pCard{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:15px}
+    .pHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .pHead h3{font:700 13.5px "Manrope",sans-serif;margin:0;color:var(--ink)}
+    .pHead a{font-size:11px;color:#3B82F6;font-weight:700;text-decoration:none}
+    .pSch{display:flex;gap:10px;padding:10px 0;border-top:1px solid #F0F3F6}
+    .pSch:first-child{border-top:0;padding-top:1px}
+    .pTime{width:56px;flex:none;color:#8291A3;font-size:10px;padding-top:2px}
+    .pLine{border-left:2px solid #67A3F5;padding-left:10px;flex:1;min-width:0}
+    .pLine b{display:block;font-size:12px;color:var(--ink)}
+    .pLine small{display:block;color:#91A0AF;font-size:10.5px;margin-top:3px}
+    .pLine small a{color:#3B82F6;font-weight:600;text-decoration:none}
+    .pSch.done{opacity:.55}.pSch.live .pTime{color:#14B8A6;font-weight:700}
+    .pEmpty{margin:0;color:var(--mute);font-size:12px}
+    #pEvents{display:flex;gap:10px}
+    .pEv{flex:1;min-width:0;display:block;background:#F7F9FC;border-radius:10px;padding:11px;margin:0}
+    .pEvDate{display:block;width:auto;height:auto;background:none!important;font:700 16px "Manrope",sans-serif;text-align:left}
+    .pEvDate small{display:inline;font:700 8.5px var(--sans);margin-left:4px;letter-spacing:.04em}
+    .pEv b{display:block;font-size:11px;margin-top:6px;color:var(--ink)}
+    .pEv small{display:block;font-size:10px;color:#91A0AF;margin-top:3px}
+    .pNotice{display:flex;gap:9px;align-items:flex-start;background:#EFFAF8;border-radius:10px;padding:11px;margin-top:12px}
+    .pNotice>span{color:#14A392;font-size:15px}
+    .pNotice p{margin:0;color:#56766F;font-size:10.5px;line-height:1.5}.pNotice b{color:#2C5D54}
+    .pNotice[hidden]{display:none}
+    /* bottom navigation */
+    body.calOnly:not(.signedIn) .tabs{display:flex!important}
+    .tabs{background:rgba(255,255,255,.94);border-top:1px solid var(--line);box-shadow:none;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+    .tabIndicator{display:none}
+    .tab{gap:4px;font-size:10px;font-weight:600;color:#8B99AA;border-radius:12px;padding:5px 2px}
+    .tab[aria-selected="true"]{color:var(--navy);background:none}
+    .tabIconWrap{width:24px;height:24px;border-radius:0;background:none!important;box-shadow:none!important;transform:none!important;color:inherit}
+    .tab[aria-selected="true"] .tabIconWrap{color:#3B82F6}
+    .tabIcon{width:22px;height:22px;stroke:currentColor}
+    .tabIcon [fill="#fff"]{fill:currentColor}
+    .tabcount{background:#E5F8F5;color:#119889;box-shadow:0 0 0 2px #fff}
+    .tab:hover:not([aria-selected="true"]){background:none}
+    /* dark */
+    :root[data-theme="dark"] .pTop,:root[data-theme="dark"] .pCard,:root[data-theme="dark"] .stCard,:root[data-theme="dark"] .pDate{background:var(--card)}
+    :root[data-theme="dark"] .pBrand b,:root[data-theme="dark"] .pWelcome h2{color:#E4E9FF}
+    :root[data-theme="dark"] .pAvatar{background:#262E5C;color:#B7C4FF}
+    :root[data-theme="dark"] .pEv{background:#151926}
+    :root[data-theme="dark"] .pLine small,:root[data-theme="dark"] .pEv small,:root[data-theme="dark"] .stCard small{color:var(--mute)}
+    :root[data-theme="dark"] .stCard b,:root[data-theme="dark"] .pHead h3{color:var(--ink)}
+    :root[data-theme="dark"] .pSch{border-color:var(--line)}
+    :root[data-theme="dark"] .pNotice{background:rgba(20,184,166,.1)}
+    :root[data-theme="dark"] .pNotice p,:root[data-theme="dark"] .pNotice b{color:#9FE3D8}
+    :root[data-theme="dark"] .tabs{background:rgba(18,21,31,.94)}
+    :root[data-theme="dark"] .tab[aria-selected="true"]{color:#E4E9FF}
+    :root[data-theme="dark"] .stBar{background:rgba(255,255,255,.08)}
+  }
 </style>
 <script>
 /* app feel: block pinch zoom, Ctrl + wheel and Ctrl +/-/0 zoom (also covers iOS, which ignores user-scalable=no) */
@@ -2750,6 +2864,7 @@
 <div class="wrap">
 
   <div class="pTop" id="pTop">
+    <div class="pBrand"><img src="logo.jpg" alt="" width="34" height="34"><b>IIM Handbook</b></div>
     <div class="crumb">IIM Handbook <i>/</i> <b id="crumbTab">Recordings</b></div>
     <div class="pTopAct">
       <button class="pSearch" id="pSearch" type="button"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Search anything…</button>
@@ -2759,6 +2874,7 @@
   </div>
 
   <div class="pGrid"><div class="pLeft">
+  <div class="pWelcome"><div><h2 id="pWelName">Welcome back</h2><p>Here’s what’s on today.</p></div><div class="pDate" id="pDate"></div></div>
   <header class="masthead">
     <!-- Save the official logo next to this file as logo.jpg.
          If it is missing, a plain IIMK monogram shows instead. -->
@@ -2839,6 +2955,10 @@
     </div>
     <div class="sbLabel">CLASSES</div>
     <span class="tabIndicator" id="tabIndicator" aria-hidden="true"></span>
+    <button class="tab" role="tab" id="tabBtn-home" aria-selected="false">
+      <span class="tabIconWrap blue"><svg class="tabIcon" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span>
+      <span class="tabMetaRow"><span class="tabLabel">Home</span></span>
+    </button>
     <button class="tab" role="tab" id="tabBtn-recordings" aria-selected="true">
       <span class="tabIconWrap amber"><svg class="tabIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path class="iconPlay" d="M10.2 8.3l6 3.7-6 3.7z" fill="#fff" stroke="none"/></svg></span>
       <span class="tabMetaRow"><span class="tabLabel">Recordings</span><sup class="newflag">New</sup><span class="tabcount" id="cnt-recordings"></span></span>
@@ -2881,6 +3001,7 @@
     <div class="tallyrow"><span class="tally" id="tally"></span></div>
   </div>
 
+  <div class="tabpanel" id="panel-home" hidden></div>
   <div class="tabpanel" id="panel-recordings">
     <main id="out"></main>
   </div>
@@ -4214,13 +4335,15 @@ window.addEventListener("mekap-recordings", () => { if(!document.getElementById(
 setTimeout(syncSignedIn, 0);   // the sign-in state may already be known by the time this script runs
 
 /* ── tabs ── */
-const PANELS = ["recordings", "notes", "summary", "calendar"];
+const PANELS = ["home", "recordings", "notes", "summary", "calendar"];
 let noticeModalOpen = false; // blocks tab keys/swipes and page scroll while the notice modal is up
 const seenTabs = new Set();
 function setTab(name, userAction){
   if(PANELS.indexOf(name) === -1) name = "recordings";
-  // admins can open every tab; signed-in users also get the class summary; everyone else only the calendar
-  if(!window.isSuper && !(name === "summary" && isSignedIn())) name = "calendar";
+  // "Home" is the phone dashboard; laptops and tablets show that dashboard on every tab already
+  if(name === "home" && window.innerWidth > 640) name = window.isSuper ? "recordings" : "calendar";
+  // admins can open every tab; signed-in users also get the class summary; everyone else only the calendar (and Home)
+  if(name !== "home" && !window.isSuper && !(name === "summary" && isSignedIn())) name = "calendar";
   PANELS.forEach(p => {
     document.getElementById("panel-" + p).hidden = p !== name;
     document.getElementById("tabBtn-" + p).setAttribute("aria-selected", p === name);
@@ -4323,7 +4446,15 @@ PANELS.forEach(p => {
     put("pAvLetters", (name || "?").slice(0, 2)); put("sbAvLetters", (name || "?").slice(0, 2));
     put("sbName", name || "Guest"); put("sbSub", email || "Tap to sign in");
   }
-  window.addEventListener("mekap-auth", who); who();
+  function welcome(){
+    const st = window.mekapAuthState, u = st && st.user, email = (u && u.email) || "";
+    const name = (u && u.displayName) || (email ? email.split("@")[0] : "");
+    put("pWelName", name ? "Welcome back, " + name.split(/[ ._]/)[0].replace(/^./, c => c.toUpperCase()) : "Welcome back");
+    const d = new Date(), fmt = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+    put("pDate", fmt.format(d).replace(",", "").toUpperCase());
+  }
+  window.addEventListener("mekap-auth", () => { who(); welcome(); }); who(); welcome();
+  setInterval(welcome, 60000);
   const openAccount = () => { const st = window.mekapAuthState; if(st && st.user){ const b = $("actionBtn"); if(b) b.click(); } else { const p = $("profileBtn"); if(p) p.click(); } };
   const pa = $("pAvTop"), sp = $("sbProfile"), pb = $("pBell"), ps = $("pSearch");
   if(pa) pa.addEventListener("click", openAccount);
@@ -4598,7 +4729,8 @@ buildChips();
 render();
 cntRecordings.textContent = sorted.filter(function(r){ return r.campus || hasRecordedUrl(r); }).length;
 cntNotes.textContent = NOTES.length;
-const startTab = () => ["#notes", "#summary", "#calendar"].indexOf(location.hash) > -1 ? location.hash.slice(1) : "recordings";
+const startTab = () => ["#home", "#notes", "#summary", "#calendar"].indexOf(location.hash) > -1 ? location.hash.slice(1) : (window.innerWidth <= 640 ? "home" : "recordings");
+window.addEventListener("resize", () => { if(document.body.getAttribute("data-activetab") === "home" && window.innerWidth > 640) setTab("home"); });
 setTab(startTab());
 
 /* called once the signed-in user's role is known: "admin" and "super" unlock Recordings and Notes
@@ -4837,7 +4969,7 @@ window.mekapSetSuper = function(isSuper){
   try { isSuper ? localStorage.setItem("mekapIsSuper", "1") : localStorage.removeItem("mekapIsSuper"); } catch(e) {}
   document.body.classList.toggle("calOnly", !isSuper);
   if(isSuper === was) return;
-  setTab(isSuper ? startTab() : "calendar");
+  setTab(isSuper ? startTab() : (window.innerWidth <= 640 ? "home" : "calendar"));
   moveTabIndicator(true);
 };
 
