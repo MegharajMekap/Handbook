@@ -2826,6 +2826,51 @@
     color:#fff;
   }
   :root[data-theme="dark"] .calHeadBtn{background:rgba(255,255,255,.14);color:#fff}
+  /* ---------- sign-in invitation for visitors who have not registered ---------- */
+  .joinOverlay{
+    position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:rgba(18,32,56,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    animation:noticeOverlayIn .25s ease;
+  }
+  .joinOverlay[hidden]{display:none}
+  .joinBox{
+    position:relative;width:100%;max-width:400px;max-height:calc(100dvh - 40px);overflow:auto;padding:30px 26px 22px;border-radius:24px;text-align:center;
+    background:var(--card);border:1px solid var(--line);box-shadow:0 30px 70px -20px rgba(18,32,56,.55);
+    animation:joinIn .5s cubic-bezier(.2,.9,.25,1.12);
+  }
+  @keyframes joinIn{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+  .joinBox::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;border-radius:24px 24px 0 0;background:linear-gradient(90deg,#1E3A5F,#3B82F6 55%,#14B8A6)}
+  .joinX{position:absolute;top:14px;right:14px;width:30px;height:30px;border:0;border-radius:50%;background:var(--line-soft);color:var(--mute);display:grid;place-items:center;cursor:pointer}
+  .joinX svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+  .joinArt{width:64px;height:64px;margin:6px auto 14px;border-radius:20px;display:grid;place-items:center;color:#fff;
+    background:linear-gradient(135deg,#1E3A5F,#285581 60%,#2A7185);box-shadow:0 14px 26px -12px rgba(30,58,95,.8);animation:joinFloat 4s ease-in-out infinite}
+  .joinArt svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  @keyframes joinFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  .joinBox h2{font:800 22px "Manrope",sans-serif;letter-spacing:-.5px;margin:0 0 8px;color:var(--ink)}
+  .joinBox p{margin:0 auto 14px;max-width:30ch;font-size:13.5px;line-height:1.55;color:var(--mute)}
+  .joinBox p strong{color:var(--ink)}
+  .joinMail{display:inline-flex;align-items:center;gap:8px;margin:0 auto 14px;padding:9px 14px;border-radius:12px;background:#EDF4FF;color:var(--navy);font-size:12.5px;font-weight:700}
+  .joinMail svg{width:16px;height:16px;fill:none;stroke:#3B82F6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .joinList{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-direction:column;gap:8px;text-align:left}
+  .joinList li{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-soft);padding:0 6px}
+  .joinList svg{flex:none;width:20px;height:20px;padding:3px;border-radius:50%;background:#E5F8F5;fill:none;stroke:#14B8A6;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  .joinGo{width:100%;border:0;border-radius:13px;padding:13px;color:#fff;font:700 14.5px "DM Sans",sans-serif;cursor:pointer;
+    background:linear-gradient(160deg,#2A5CA6,#1E3A5F);box-shadow:0 14px 24px -12px rgba(30,58,95,.9);transition:transform .15s ease,box-shadow .2s ease}
+  .joinGo:hover{transform:translateY(-1px)}
+  .joinGo:active{transform:scale(.98)}
+  .joinLater{width:100%;margin-top:6px;border:0;background:none;padding:10px;font:600 13px "DM Sans",sans-serif;color:var(--mute);cursor:pointer}
+  .joinLater:hover{color:var(--navy)}
+  :root[data-theme="dark"] .joinBox{background:#12151F;border-color:var(--line)}
+  :root[data-theme="dark"] .joinMail{background:rgba(99,130,255,.16);color:#C7D2FF}
+  :root[data-theme="dark"] .joinList svg{background:rgba(20,184,166,.16)}
+  :root[data-theme="dark"] .joinGo{background:var(--dk-fill)}
+  @media (max-width:640px){
+    .joinOverlay{align-items:flex-end;padding:0}
+    .joinBox{max-width:none;border-radius:26px 26px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom));animation:joinUp .45s cubic-bezier(.2,.9,.25,1.05)}
+    .joinBox::before{border-radius:26px 26px 0 0}
+  }
+  @keyframes joinUp{from{transform:translateY(100%)}to{transform:none}}
+  @media (prefers-reduced-motion:reduce){.joinBox,.joinArt,.joinOverlay{animation:none}}
 </style>
 <script>
 /* app feel: block pinch zoom, Ctrl + wheel and Ctrl +/-/0 zoom (also covers iOS, which ignores user-scalable=no) */
@@ -2897,6 +2942,25 @@
     </div>
     <div class="tpList" id="tpList"></div>
     <button class="ffGo" id="tpGo"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Got it</button>
+  </div>
+</div>
+
+<div class="joinOverlay" id="joinOverlay" role="dialog" aria-modal="true" aria-labelledby="joinTitle" hidden>
+  <div class="joinBox">
+    <button class="joinX" id="joinX" type="button" aria-label="Maybe later"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="joinArt" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/><circle cx="12" cy="15.5" r="1.3"/></svg>
+    </div>
+    <h2 id="joinTitle">Unlock full access</h2>
+    <p>Sign in or register with your <strong>university email</strong> to get everything this handbook offers.</p>
+    <div class="joinMail"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>yourname@iimkashipur.ac.in</div>
+    <ul class="joinList">
+      <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Class summaries after every session</li>
+      <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Your own profile on every device</li>
+      <li><svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>Free, takes under a minute</li>
+    </ul>
+    <button class="joinGo" id="joinGo" type="button">Sign in / Register</button>
+    <button class="joinLater" id="joinLater" type="button">Maybe later</button>
   </div>
 </div>
 
@@ -6277,6 +6341,57 @@ window.mekapSetSuper = function(isSuper){
   }, 4500);
 })();
 
+</script>
+<script>
+/* Invitation for visitors who are not signed in: after a few seconds, once per visit, "Maybe later" rests it for a day.
+   Never shown to signed-in users, nor on top of another dialog. */
+(function(){
+  var ov = document.getElementById("joinOverlay"); if(!ov) return;
+  var SEEN = "mekapJoinSeen", LATER = "mekapJoinLater", DAY = 86400000;
+  var known = false, signedIn = false, timer = null, tries = 0;
+  function seenNow(){ try{ return !!sessionStorage.getItem(SEEN); }catch(e){ return false; } }
+  function later(){ try{ return (+localStorage.getItem(LATER) || 0) > Date.now(); }catch(e){ return false; } }
+  function blocked(){
+    var ids = ["ackOverlay", "noticeOverlay", "termOverlay", "authOverlay"];
+    for(var i = 0; i < ids.length; i++){ var e = document.getElementById(ids[i]); if(e && !e.hidden) return true; }
+    return !window.ackAccepted || (typeof noticeModalOpen !== "undefined" && noticeModalOpen);
+  }
+  function eligible(){ return known && !signedIn && !seenNow() && !later(); }
+  function hide(){
+    if(ov.hidden) return;
+    ov.hidden = true; document.body.style.overflow = "";
+  }
+  function rest(){ try{ sessionStorage.setItem(SEEN, "1"); localStorage.setItem(LATER, String(Date.now() + DAY)); }catch(e){} hide(); }
+  function show(){
+    ov.hidden = false; document.body.style.overflow = "hidden";
+    try{ sessionStorage.setItem(SEEN, "1"); }catch(e){}
+    document.getElementById("joinGo").focus({ preventScroll: true });
+  }
+  function schedule(delay){
+    clearTimeout(timer);
+    if(!eligible()) return;
+    timer = setTimeout(function tick(){
+      if(!eligible()) return;
+      if(blocked() && ++tries < 40){ timer = setTimeout(tick, 4000); return; }
+      if(!blocked()) show();
+    }, delay);
+  }
+  function onAuth(){
+    var st = window.mekapAuthState; known = true; signedIn = !!(st && st.user);
+    if(signedIn){ hide(); clearTimeout(timer); } else schedule(7000);
+  }
+  window.addEventListener("mekap-auth", onAuth);
+  if(window.mekapAuthState) onAuth();
+  document.getElementById("joinGo").addEventListener("click", function(){
+    try{ sessionStorage.setItem(SEEN, "1"); }catch(e){}
+    hide();
+    var b = document.getElementById("profileBtn"); if(b) b.click();   // opens the sign-in / register dialog
+  });
+  document.getElementById("joinLater").addEventListener("click", rest);
+  document.getElementById("joinX").addEventListener("click", rest);
+  ov.addEventListener("click", function(e){ if(e.target === ov) rest(); });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && !ov.hidden) rest(); });
+})();
 </script>
 <script>
 /* busy-buttons: a button that gets disabled by script (i.e. while a server call is in flight)
