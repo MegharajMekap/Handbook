@@ -137,7 +137,8 @@
       ".read": "auth != null && root.child('roles').child(auth.uid).val() == 'super'",
       "$uid": {
         ".read": "auth != null && auth.uid == $uid",
-        ".write": "auth != null && root.child('roles').child(auth.uid).val() == 'super' && (newData.val() == 'admin' || (!newData.exists() && data.val() == 'admin'))"
+        ".write": "auth != null && root.child('roles').child(auth.uid).val() == 'super' && data.val() != 'super' && (newData.val() == 'admin' || (!newData.exists() && data.val() == 'admin'))",
+        ".validate": "!newData.exists() || newData.val() == 'admin'"
       }
     },
     "recordingUrls": {
