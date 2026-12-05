@@ -3749,6 +3749,16 @@
         profileIcon.hidden = false;
       }
       profileMenuEmail.textContent = user.email || "";
+      // keep a record of registered users for the admin dashboard ("Registered users")
+      try{
+        var meta = user.metadata || {};
+        firebase.database().ref("users/" + user.uid).update({
+          email: user.email || "", name: user.displayName || "",
+          createdAt: Date.parse(meta.creationTime) || null,
+          lastSeen: firebase.database.ServerValue.TIMESTAMP,
+          verified: !!user.emailVerified
+        }).catch(function(){});
+      }catch(e){}
       // admin / super admin accounts get a shortcut to the dashboard
       adminDashLink.hidden = true;
       roleKnown = false;

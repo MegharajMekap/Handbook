@@ -62,6 +62,13 @@
         ".validate": "!newData.exists() || (newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 2000)"
       }
     },
+    "users": {
+      ".read": "auth != null && root.child('roles').child(auth.uid).val() == 'super'",
+      "$uid": {
+        ".write": "auth != null && (auth.uid == $uid || root.child('roles').child(auth.uid).val() == 'super')",
+        ".validate": "!newData.exists() || (newData.hasChildren(['email', 'lastSeen']) && newData.child('email').isString() && newData.child('email').val().length <= 200 && (!newData.child('name').exists() || (newData.child('name').isString() && newData.child('name').val().length <= 100)) && (!newData.child('createdAt').exists() || newData.child('createdAt').isNumber()) && (!newData.child('verified').exists() || newData.child('verified').isBoolean()) && (!newData.child('source').exists() || newData.child('source').isString()))"
+      }
+    },
     "fcmTokens": {
       "$tid": {
         ".write": "!newData.exists() || (newData.hasChildren(['token', 'ts']) && newData.child('token').isString() && newData.child('token').val().length < 400)"
