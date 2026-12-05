@@ -3368,8 +3368,8 @@ function startAdminAccess(){
   });
   document.getElementById("usersSearch").addEventListener("input", function(){ uQuery = this.value.trim(); uShown = 30; renderUsers(); });
   // earlier sign-ins are in the visitor log (each signed-in visit stores the user's uid + email): add the missing ones
-  document.getElementById("usersImport").addEventListener("click", function(){
-    const btn = this; btn.disabled = true; usersMsg.className = "annMsg"; usersMsg.textContent = "";
+  function importUsers(auto){
+    const btn = document.getElementById("usersImport"); btn.disabled = true; usersMsg.className = "annMsg"; usersMsg.textContent = "";
     db.ref("visitorLog").orderByChild("ts").limitToLast(3000).once("value").then(function(snap){
       const found = {};
       snap.forEach(function(c){
@@ -3383,10 +3383,17 @@ function startAdminAccess(){
         upd["users/" + uid] = { email: f.email, name: "", createdAt: f.first || null, lastSeen: f.last || Date.now(), source: "visitor log" };
         n++;
       });
-      if(!n){ usersMsg.textContent = "Nothing to add. Everyone from the visitor log is already listed."; usersMsg.className = "annMsg ok"; return; }
+      if(!n){ if(!auto){ usersMsg.textContent = "Nothing to add. Everyone from the visitor log is already listed."; usersMsg.className = "annMsg ok"; } return; }
       return db.ref().update(upd).then(function(){ usersMsg.textContent = "Added " + n + " user" + (n === 1 ? "" : "s") + " from the visitor log."; usersMsg.className = "annMsg ok"; });
     }).catch(function(err){ usersMsg.textContent = "Import failed: " + err.message; usersMsg.className = "annMsg err"; }).finally(function(){ btn.disabled = false; });
-  });
+  }
+  document.getElementById("usersImport").addEventListener("click", function(){ importUsers(false); });
+  // fill in earlier sign-ins automatically, once per visit, as soon as the list has loaded
+  let usersAutoDone = false;
+  trackListener(db.ref("users").limitToFirst(1), function(){
+    if(usersAutoDone) return; usersAutoDone = true;
+    setTimeout(function(){ if(usersState === "ok") importUsers(true); }, 600);
+  }, function(){});
 
   trackListener(db.ref("auditLog").limitToLast(300), function(snap){
     history = [];
