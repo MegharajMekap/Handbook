@@ -303,6 +303,8 @@
     animation:livePulse 1.8s ease-in-out infinite;
   }
   .clock .sep{width:1px;height:12px;background:currentColor;opacity:.35;margin:0 5px;flex:none}
+  .term .upnext{margin-left:8px;color:#B45309;font-weight:700}
+  :root[data-theme="dark"] .term .upnext{color:#FFB877}
   .term .live{
     color:#1E8A4C;font-weight:700;
     animation:livePulse 1.8s ease-in-out infinite;
@@ -2508,7 +2510,7 @@
     </div>
 
     <div class="termrow">
-      <div class="term" id="termLabel">Batch 2026 · Term 2 Phase 1 <span class="live">in progress</span></div>
+      <div class="term" id="termLabel">Batch 2026 · <span id="termName">Term 2 Phase 2</span> <span class="live" id="termState">in progress</span></div>
       <div class="clock" id="liveClock"></div>
       <div class="visitorPill" id="visitorPill" hidden>
         <span class="dot" aria-hidden="true"></span>
@@ -4224,6 +4226,39 @@ function saveJoinCache(){
   } catch(e) {}
 }
 
+/* The "Term · Phase" line follows the class schedule (each class carries its term / phase):
+   inside a phase's dates -> "<phase> in progress"; between phases -> "Next: <phase> starts <date>". */
+function updateTermLabel(){
+  const nameEl = document.getElementById("termName"), stEl = document.getElementById("termState");
+  if(!nameEl || !stEl) return;
+  const g = {};
+  RECORDINGS.forEach(r => {
+    if(!r.term) return;
+    const t = g[r.term] || (g[r.term] = { name: r.term, from: r.date, to: r.date });
+    if(r.date < t.from) t.from = r.date;
+    if(r.date > t.to) t.to = r.date;
+  });
+  const list = Object.keys(g).map(k => g[k]).sort((a, b) => a.from.localeCompare(b.from));
+  if(!list.length) return;                                  // no schedule yet: keep what the page shows
+  const today = istToday();
+  const fmt = d => { const x = d0(d); return x.getDate() + " " + MON[x.getMonth()].slice(0, 3); };
+  const cur = list.filter(t => today >= t.from && today <= t.to)[0];
+  const next = list.filter(t => t.from > today)[0];
+  let name, state, cls;
+  if(cur){ name = cur.name; state = "in progress"; cls = "live"; }
+  else if(next){
+    const prev = list.filter(t => t.to < today).pop();
+    name = next.name; state = "starts " + fmt(next.from); cls = "upnext";
+    if(prev) name = "Next: " + name;
+    else name = "Starts: " + name, state = fmt(next.from);
+  }
+  else { const last = list[list.length - 1]; name = last.name; state = "completed"; cls = "upnext"; }
+  nameEl.textContent = name;
+  stEl.textContent = state;
+  stEl.className = cls;
+}
+setInterval(() => { if(typeof updateTermLabel === "function") updateTermLabel(); }, 3600000);   // rolls over at the next phase without a reload
+
 function applyRemoteRecordings(){
   saveJoinCache();
   Object.keys(SUBJECTS).forEach(n => { delete SUBJECTS[n]; });
@@ -4251,6 +4286,7 @@ function applyRemoteRecordings(){
   buildChips();
   render();
   cntRecordings.textContent = sorted.filter(r => r.campus || hasRecordedUrl(r)).length;
+  updateTermLabel();
   window.dispatchEvent(new Event("mekap-recordings"));   // lets the live banner pick up a new join link at once
 }
 
