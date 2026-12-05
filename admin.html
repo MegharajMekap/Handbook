@@ -611,6 +611,7 @@
   .sideItem:hover{background:#E9EEF5;color:var(--navy)}
   .sideItem.active{background:#fff;color:var(--navy);font-weight:700;box-shadow:inset 0 1px 0 var(--line),inset 0 -1px 0 var(--line)}
   .sideItem.active::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--navy)}
+  .sideGroup{padding:12px 20px 4px;font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#8A95AA}
   .sideRow{position:relative}
   .sideItem.hasAct{padding-right:54px}
   .sideAct{position:absolute;right:14px;top:50%;transform:translateY(-50%);z-index:1;width:30px;height:30px;border-radius:50%;
@@ -638,6 +639,7 @@
     .sideNav::-webkit-scrollbar{display:none}
     .sideTitle{display:none}
     .sideItem{width:auto;flex:none;white-space:nowrap;padding:13px 16px}
+    .sideGroup{display:none}
     .sideRow{display:flex;align-items:center;flex:none}
     .sideItem.hasAct{padding-right:6px}
     .sideAct{position:static;transform:none;margin-right:8px}
@@ -729,7 +731,7 @@
     <nav class="secBar" id="tabBar" aria-label="Sections">
       <button class="secBtn" id="tabBtnAnalytics" data-sec="analytics">Analytics</button>
       <button class="secBtn" id="tabBtnContent" data-sec="content">Content</button>
-      <button class="secBtn" id="tabBtnRecordings" data-sec="recordings">Recordings</button>
+      <button class="secBtn" id="tabBtnRecordings" data-sec="recordings">Classes</button>
       <button class="secBtn" id="tabBtnRequests" data-sec="access" hidden>Admin access <span class="reqBadge" id="reqBadge" hidden></span></button>
       <button class="secBtn" id="tabBtnNotifs" data-sec="notifs">Notifications <span class="reqBadge" id="notifBadge" hidden></span></button>
     </nav>
@@ -1011,8 +1013,8 @@
 
     <div id="tabPanelRecordings" class="tabPanel" hidden>
     <div class="section" id="blkRecLinks">
-      <div class="sectionHead"><h2><span class="dot" style="background:#0E7490"></span>Recording links</h2></div>
-      <p class="sectionNote"><strong>Recording</strong> of a class that has happened (Google Drive etc.). Admins only, never public. The live Zoom link for a coming class is a different thing: add it under <strong>Class joining links</strong>.</p>
+      <div class="sectionHead"><h2><span class="dot" style="background:#0E7490"></span>Class recordings</h2></div>
+      <p class="sectionNote"><strong>Recording</strong> of a class that has happened (Google Drive etc.). Admins only, never public. The live Zoom link for a coming class is a different thing: add it under <strong>Class joining links</strong> (before the class).</p>
       <form class="annForm" id="rlForm">
         <div class="evGrid">
           <div class="field wide">
@@ -1047,7 +1049,7 @@
 
     <div class="section" id="blkJoinLinks">
       <div class="sectionHead"><h2><span class="dot" style="background:#16A34A"></span>Class joining links</h2></div>
-      <p class="sectionNote">Pick a subject, tick the classes (or <strong>Select all</strong>), paste <strong>one Zoom link</strong> and save: it goes live for every ticked class. The <strong>Zoom join link</strong> is for classes still to come. Visitors see it on the calendar only <strong>on the day of the class</strong> (later dates show "Coming soon", finished classes are removed automatically). Recording links are separate, above.</p>
+      <p class="sectionNote">Pick a subject, tick the classes (or <strong>Select all</strong>), paste <strong>one Zoom link</strong> and save: it goes live for every ticked class. The <strong>Zoom join link</strong> is for classes still to come. Visitors see it on the calendar only <strong>on the day of the class</strong> (later dates show "Coming soon", finished classes are removed automatically). Recordings are added after the class, under Class recordings.</p>
       <form class="annForm" id="jlForm">
         <div class="evGrid">
           <div class="field wide">
@@ -1658,12 +1660,12 @@ const NAV = [
     { id: "events", label: "Calendar events", panel: "events", block: "blkEvents", activity: "evActivity" },
     { id: "evActivity", label: "Calendar activity", panel: "events", block: "evAuditSection", superOnly: true, hidden: true }
   ]},
-  { id: "recordings", btn: "tabBtnRecordings", title: "Recordings", items: [
-    { id: "joinLinks", label: "Class joining links", panel: "recordings", block: "blkJoinLinks" },
-    { id: "recLinks", label: "Recording links", panel: "recordings", block: "blkRecLinks" },
-    { id: "recSummaries", label: "Class summaries", panel: "recordings", block: "blkRecSummaries" },
-    { id: "recSessions", label: "Add class session", panel: "recordings", block: "blkRecSessions" },
-    { id: "recSubjects", label: "Subjects", panel: "recordings", block: "blkRecSubjects" }
+  { id: "recordings", btn: "tabBtnRecordings", title: "Classes", start: "joinLinks", items: [
+    { id: "recSessions", label: "Add class session", panel: "recordings", block: "blkRecSessions", group: "Setup" },
+    { id: "recSubjects", label: "Subjects", panel: "recordings", block: "blkRecSubjects", group: "Setup" },
+    { id: "joinLinks", label: "Class joining links", panel: "recordings", block: "blkJoinLinks", group: "Before class" },
+    { id: "recLinks", label: "Class recordings", panel: "recordings", block: "blkRecLinks", group: "After class" },
+    { id: "recSummaries", label: "Class summaries", panel: "recordings", block: "blkRecSummaries", group: "After class" }
   ]},
   { id: "access", btn: "tabBtnRequests", title: "Admin access", items: [
     { id: "requests", label: "Access requests", panel: "requests", block: "blkReqs" },
@@ -1678,7 +1680,8 @@ function showView(secId, itemId){
   const sec = NAV.filter(function(s){ return s.id === secId; })[0] || NAV[1];
   const all = sec.items.filter(function(i){ return !i.superOnly || navSuper; });
   const items = all.filter(function(i){ return !i.hidden; });          // what the side menu lists
-  const item = all.filter(function(i){ return i.id === itemId; })[0] || items[0];
+  const item = all.filter(function(i){ return i.id === itemId; })[0] ||
+               all.filter(function(i){ return i.id === sec.start; })[0] || items[0];
 
   Object.keys(NAV_PANELS).forEach(function(p){ document.getElementById(NAV_PANELS[p]).hidden = p !== item.panel; });
   NAV.forEach(function(s){ s.items.forEach(function(i){
@@ -1689,12 +1692,15 @@ function showView(secId, itemId){
 
   const side = document.getElementById("sideNav");
   const ACT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>';
+  let lastGroup = "";
   side.innerHTML = '<div class="sideTitle"></div>' + items.map(function(i){
+    const head = i.group && i.group !== lastGroup ? '<div class="sideGroup">' + i.group + '</div>' : "";
+    lastGroup = i.group || lastGroup;
     const act = i.activity && all.filter(function(x){ return x.id === i.activity; })[0];
     const onAct = !!act && item === act;
     const main = '<button type="button" class="sideItem' + (i === item || onAct ? ' active' : '') + (act ? ' hasAct' : '') + '" data-sec="' + sec.id + '" data-item="' + i.id + '">' + i.label + '</button>';
-    if(!act) return main;
-    return '<div class="sideRow">' + main +
+    if(!act) return head + main;
+    return head + '<div class="sideRow">' + main +
       '<button type="button" class="sideAct' + (onAct ? ' on' : '') + '" data-sec="' + sec.id + '" data-item="' + act.id + '" title="' + act.label + '" aria-label="' + act.label + '">' + ACT_ICON + '</button></div>';
   }).join("");
   side.firstChild.textContent = sec.title;
@@ -1703,7 +1709,7 @@ function showView(secId, itemId){
 }
 /* legacy tab names still used by the rest of the page */
 function switchTab(name){
-  const map = { analytics: ["analytics", "overview"], announcements: ["content", "announcements"], events: ["content", "events"], requests: ["access", "requests"], notifs: ["notifs", "notifs"], recordings: ["recordings", "recLinks"] };
+  const map = { analytics: ["analytics", "overview"], announcements: ["content", "announcements"], events: ["content", "events"], requests: ["access", "requests"], notifs: ["notifs", "notifs"], recordings: ["recordings", "joinLinks"] };
   const t = map[name] || map.announcements;
   showView(t[0], t[1]);
 }
@@ -2381,7 +2387,7 @@ function startRecordings(){
     const url = $("rsUrl").value.trim();
     const start = $("rsStart").value, end = $("rsEnd").value;
     if(!start){ say($("rsMsg"), "Choose a start time.", false); return; }
-    if(url && !isZoomUrl(url)){ say($("rsMsg"), "The joining link must be a Zoom link (zoom.us/j/...). Recordings are added under Recording links.", false); return; }
+    if(url && !isZoomUrl(url)){ say($("rsMsg"), "The joining link must be a Zoom link (zoom.us/j/...). Recordings are added under Class recordings.", false); return; }
     if(end && recMins(end) <= recMins(start)){ say($("rsMsg"), "End time must be after the start time.", false); return; }
     const bs = $("rsBrkStart").value, be = $("rsBrkEnd").value;
     if(!!bs !== !!be){ say($("rsMsg"), "Set both a break start and a break end, or leave both empty.", false); return; }
