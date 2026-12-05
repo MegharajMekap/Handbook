@@ -2898,6 +2898,12 @@
     .pTopAct{gap:12px}
     .pTopAct .funfact:not(.mini){top:calc(100% + 12px)}
   }
+  /* ---------- the live banner and the announcement marquee stay pinned to the top while scrolling ---------- */
+  .installbar{z-index:85}
+  .livebar{position:sticky;top:var(--ubH,0px);z-index:80}
+  .noticebar{position:sticky;top:var(--lbH,0px);z-index:79}
+  /* solid backgrounds so scrolling content never shows through the pinned strip */
+  :root[data-theme="dark"] .noticebar,:root[data-theme="dark"] body.hasLive .noticebar{background:linear-gradient(90deg,#241D12,#2E2413);border-color:rgba(244,184,96,.3)}
 </style>
 <script>
 /* app feel: block pinch zoom, Ctrl + wheel and Ctrl +/-/0 zoom (also covers iOS, which ignores user-scalable=no) */
@@ -4719,6 +4725,11 @@ PANELS.forEach(p => {
     let b = 0;
     ["updatebar", "livebar", "noticebar"].forEach(id => { const e = $(id); if(e && !e.hidden){ const r = e.getBoundingClientRect(); if(r.height) b = Math.max(b, r.bottom); } });
     document.documentElement.style.setProperty("--stack", Math.max(0, Math.round(b)) + "px");
+    // stacking offsets for the sticky bars: update bar, then the live banner, then the notice strip
+    const h = id => { const e = $(id); return e && !e.hidden ? Math.round(e.getBoundingClientRect().height) : 0; };
+    const ub = h("updatebar"), lb = ub + h("livebar");
+    document.documentElement.style.setProperty("--ubH", ub + "px");
+    document.documentElement.style.setProperty("--lbH", lb + "px");
   }
   window.addEventListener("scroll", stack, { passive: true });
   window.addEventListener("resize", stack);
