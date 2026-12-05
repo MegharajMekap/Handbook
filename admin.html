@@ -863,6 +863,11 @@
   .ptr.spin svg{animation:ptrSpin .8s linear infinite;transform:none}
   @keyframes ptrSpin{to{transform:rotate(360deg)}}
   html{overscroll-behavior-y:contain}
+  /* "new version" bar: appears by itself when a newer admin page has been published */
+  .updBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:2100;display:flex;align-items:center;gap:12px;
+    padding:9px 10px 9px 16px;border-radius:14px;background:#1E3A5F;color:#fff;font-size:13px;font-weight:600;box-shadow:0 18px 34px -14px rgba(18,36,72,.7)}
+  .updBar[hidden]{display:none}
+  .updBar button{border:0;border-radius:9px;padding:7px 14px;background:#F4B860;color:#3A2504;font:700 12.5px var(--sans);cursor:pointer}
 </style>
 </head>
 <body>
@@ -909,6 +914,7 @@
         </div>
       </div>
       <div class="topbarActions">
+        <button class="homeBtn" id="refreshBtn" type="button" title="Hard refresh"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M20 20v-6h-6M4.5 9a8 8 0 0113.9-3.5L20 9M4 15l1.6 3.5A8 8 0 0019.5 15"/></svg>Refresh</button>
         <a class="homeBtn" href="index.html"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</a>
         <button class="signout" id="signOutBtn"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>Sign out</button>
       </div>
@@ -4271,6 +4277,37 @@ function startAnalytics(){
   }
   document.addEventListener("touchend", end, { passive: true });
   document.addEventListener("touchcancel", end, { passive: true });
+})();
+</script>
+<div class="updBar" id="updBar" hidden role="status"><span>New version of the admin page is ready</span><button type="button" id="updGo">Refresh</button></div>
+<script>
+/* header Refresh button + automatic "new version" check (so a stale cached copy fixes itself) */
+(function(){
+  var rb = document.getElementById("refreshBtn");
+  if(rb) rb.addEventListener("click", function(){ rb.disabled = true; window.mekapHardRefresh(); });
+  var bar = document.getElementById("updBar"), go = document.getElementById("updGo");
+  if(go) go.addEventListener("click", function(){ window.mekapHardRefresh(); });
+  var busy = false;
+  function url(){ var u = new URL(location.href); u.searchParams.delete("_r"); u.hash = ""; u.searchParams.set("_c", Date.now()); return u.toString(); }
+  // fingerprint of the page's own scripts: what this page loaded with vs. what is published now
+  function print(scripts){
+    var t = [].filter.call(scripts, function(x){ return !x.src; }).map(function(x){ return x.textContent; }).join("");
+    var h = 0; for(var i = 0; i < t.length; i += 7) h = (h * 31 + t.charCodeAt(i)) | 0;
+    return t.length + ":" + h;
+  }
+  var mine = print(document.scripts);
+  function check(){
+    if(busy) return; busy = true;
+    fetch(url(), { cache: "no-store" }).then(function(r){ return r.ok ? r.text() : null; }).then(function(t){
+      if(!t) return;
+      var doc = new DOMParser().parseFromString(t, "text/html");
+      if(print(doc.scripts) !== mine && bar) bar.hidden = false;
+    }).catch(function(){}).finally(function(){ busy = false; });
+  }
+  check();
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) check(); });
+  window.addEventListener("pageshow", check);
+  setInterval(check, 300000);
 })();
 </script>
 </body>
