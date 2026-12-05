@@ -2199,6 +2199,30 @@
     .ptr.spin svg{animation:ptrSpin .8s linear infinite;transform:none}
     @keyframes ptrSpin{to{transform:rotate(360deg)}}
     :root[data-theme="dark"] .ptr{background:rgba(24,28,44,.96);color:#9DB0FF;box-shadow:0 10px 26px -8px rgba(0,0,0,.8),0 0 0 1px rgba(140,160,255,.25)}
+  /* menu: "Sign in / Sign up" is the primary call to action, "Admin" is its own amber area */
+  #actSignIn{
+    margin:2px 0 4px;padding:12px 14px;justify-content:center;gap:9px;font-weight:700;color:#fff;
+    background:linear-gradient(180deg,#2A5CA6,var(--navy-deep));border-radius:12px;
+    box-shadow:0 10px 20px -10px rgba(18,53,104,.8),inset 0 1px 0 rgba(255,255,255,.18);
+    transition:transform .15s ease,box-shadow .2s ease,filter .2s ease;
+  }
+  #actSignIn svg{stroke:#fff}
+  #actSignIn:hover{background:linear-gradient(180deg,#336BBB,var(--navy-deep));transform:translateY(-1px);box-shadow:0 14px 24px -10px rgba(18,53,104,.85)}
+  #actSignIn:active{transform:scale(.97)}
+  #actAdmin,#actRequestAdmin{
+    position:relative;margin:6px 0;padding:11px 12px;font-weight:700;color:#9A4A06;
+    background:linear-gradient(135deg,#FFF4E3,#FFE6C4);border:1px solid #F8D3A0;border-radius:12px;
+    transition:transform .15s ease,box-shadow .2s ease;
+  }
+  #actAdmin svg,#actRequestAdmin svg{stroke:#C2570C}
+  #actAdmin::after,#actRequestAdmin::after{content:"";margin-left:auto;width:8px;height:8px;border-top:2px solid #C2570C;border-right:2px solid #C2570C;transform:rotate(45deg);flex:none}
+  #actAdmin:hover,#actRequestAdmin:hover{background:linear-gradient(135deg,#FFEED2,#FFDDB0);transform:translateY(-1px);box-shadow:0 10px 18px -12px rgba(194,87,12,.6)}
+  #actRequestAdmin{font-weight:600;background:#FFF9F0;border-style:dashed}
+  :root[data-theme="dark"] #actSignIn{background:var(--dk-fill);box-shadow:0 10px 20px -10px rgba(99,112,255,.7)}
+  :root[data-theme="dark"] #actAdmin,:root[data-theme="dark"] #actRequestAdmin{color:#FFB877;background:linear-gradient(135deg,rgba(255,159,64,.16),rgba(255,120,64,.1));border-color:rgba(255,170,90,.32)}
+  :root[data-theme="dark"] #actAdmin svg,:root[data-theme="dark"] #actRequestAdmin svg{stroke:#FFB877}
+  :root[data-theme="dark"] #actAdmin::after,:root[data-theme="dark"] #actRequestAdmin::after{border-color:#FFB877}
+  :root[data-theme="dark"] #actAdmin:hover,:root[data-theme="dark"] #actRequestAdmin:hover{background:linear-gradient(135deg,rgba(255,159,64,.24),rgba(255,120,64,.16))}
   /* ---------- phone layout: the tabs become a fixed bottom navigation bar (laptops and tablets keep the top bar) ---------- */
   @media (max-width:640px){
     .tabs{
