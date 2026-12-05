@@ -17,8 +17,8 @@ self.addEventListener("push", (e) => {
   const title = d.title || "Learn@One";
   e.waitUntil(self.registration.showNotification(title, {
     body: d.body || "",
-    icon: "logo.jpg",
-    badge: "logo.jpg",
+    icon: "icon-192.png",
+    badge: "icon-192.png",
     tag: d.tag || undefined,          // a reminder replaces an earlier one for the same class
     renotify: !!d.tag,
     data: { url: d.url || "./index.html" }

@@ -1,4 +1,4 @@
-# IIM-EMBA-Class-Recording-and-Notes
+# Learn@One — Your Digital Campus @ one place
 
 ## Where the data lives
 
@@ -86,7 +86,7 @@ private too. Admins write the summaries in the admin page → **Recordings → C
 
 ## Theme (light / dark)
 
-The site switches theme by itself using India time and the sun at IIM Kashipur (about 29.2°N, 79.0°E,
+The site switches theme by itself using India time and the sun in northern India (about 29.2°N, 79.0°E,
 worked out in the page, no location permission needed): **light after sunrise, dark after sunset**.
 It follows the seasons (e.g. sunset ≈ 17:20 in winter, ≈ 19:15 in June) and changes live while the page is
 open. The menu's **Dark mode / Light mode** item overrides it until the next sunrise or sunset; **Auto theme**

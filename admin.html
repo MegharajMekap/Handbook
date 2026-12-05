@@ -138,7 +138,7 @@
     padding:12px 16px;font-size:13px;color:var(--ink-soft);margin:0 0 26px;line-height:1.55;
   }
   .brand{display:flex;align-items:center;gap:13px}
-  /* logo.jpg carries its own white margin, so the rounded corners never clip the artwork */
+  /* the logo is a rounded square, so corners never clip the artwork */
   .brandLogo{
     display:block;flex:none;width:54px;height:54px;border-radius:15px;overflow:hidden;background:#fff;
     box-shadow:0 1px 2px rgba(22,35,58,.06),0 6px 16px -8px rgba(22,35,58,.3),inset 0 0 0 1px rgba(22,35,58,.06);
@@ -885,7 +885,7 @@
 <body>
 
 <div class="wrap">
-  <div id="bootLoader" role="status" aria-live="polite"><img class="logoLoad" src="logo.jpg" alt="IIM Kashipur"><span>Loading…</span></div>
+  <div id="bootLoader" role="status" aria-live="polite"><img class="logoLoad" src="logo-64.png" alt="Learn@One"><span>Loading…</span></div>
 
   <div id="loginWrap" class="booting">
     <div class="loginOuter">
@@ -919,7 +919,7 @@
   <div id="dash">
     <div class="topbar">
       <div class="brand">
-        <a class="brandLogo" href="index.html" title="Back to the site" aria-label="IIM Kashipur — go to the home page"><img src="logo.jpg" alt="IIM Kashipur"></a>
+        <a class="brandLogo" href="index.html" title="Back to the site" aria-label="Learn@One — go to the home page"><img src="logo-64.png" alt="Learn@One"></a>
         <div>
           <h1>Admin dashboard <span class="roleBadge" id="roleBadge" hidden></span></h1>
           <p class="sub">Learn@One · site analytics</p>
@@ -3310,7 +3310,7 @@ function startAdminAccess(){
 
   /* ---------- registered users (database node "users", written when someone signs in) ---------- */
   let usersMap = {}, usersState = "loading", uFilter = "all", uQuery = "", uShown = 30;
-  const UNI = /@(?:[a-z0-9-]+\.)*iimkashipur\.ac\.in$/i;
+  const UNI = /@(?:[a-z0-9-]+\.)*(?:edu|ac)(?:\.[a-z]{2})?$/i;
   const usersEl = document.getElementById("usersList");
   const usersMsg = document.getElementById("usersMsg");
   function ago(ms){
