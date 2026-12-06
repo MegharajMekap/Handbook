@@ -969,7 +969,7 @@
     <div class="adminMain">
 
     <div class="previewBar" id="previewBar" hidden>
-      <span><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Previewing what a regular <b>Admin</b> sees. Read-only: buttons inside the pages are switched off. Permission changes show up here live.</span>
+      <span><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Previewing what <b id="previewWho">a regular Admin</b> sees. Read-only: buttons inside the pages are switched off. Permission changes show up here live.</span>
       <button type="button" id="previewExit">Exit preview</button>
     </div>
 
@@ -2119,9 +2119,10 @@ function applyRoleView(sup){
   ["permCard", "mfaCard"].forEach(function(id){ const el = document.getElementById(id); if(el) el.hidden = !sup; });
   navSuper = sup;
 }
-function setPreview(on){
+function setPreview(on, who){
   if(!realSuper) return;
   previewing = on;
+  document.getElementById("previewWho").textContent = who ? who : "a regular Admin";
   document.body.classList.toggle("viewAsAdmin", on);
   document.getElementById("previewBar").hidden = !on;
   document.getElementById("previewBtn").hidden = on;
@@ -3520,7 +3521,7 @@ function startAdminAccess(){
         '<div class="txt"><p><strong>' + esc(email || ("UID " + uid.slice(0, 8) + "…")) + '</strong> ' +
         '<span class="tag' + (isSuper ? " new" : "") + '">' + (isSuper ? "Super Admin" : "Admin") + '</span>' +
         (me && uid === me.uid ? ' <span class="tag">You</span>' : '') + '</p></div>' +
-        (isSuper ? '' : '<div class="annActions"><button class="annDel" data-revoke="' + esc(uid) + '">Revoke</button></div>') +
+        (isSuper ? '' : '<div class="annActions"><button class="annDel" data-viewas="' + esc(uid) + '" title="See the dashboard exactly as this Admin sees it (read-only)">View as</button><button class="annDel" data-revoke="' + esc(uid) + '">Revoke</button></div>') +
       '</div>';
     }).join("");
   }
@@ -3692,6 +3693,8 @@ function startAdminAccess(){
   };
 
   adminsEl.onclick = function(e){
+    const v = e.target.closest("[data-viewas]");
+    if(v){ setPreview(true, emailFor(v.dataset.viewas) || "this Admin"); return; }
     const b = e.target.closest("[data-revoke]");
     if(!b) return;
     const uid = b.dataset.revoke;
