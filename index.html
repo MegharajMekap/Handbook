@@ -1739,6 +1739,9 @@ window.mekapViewAs = (function(){
   .ttBtn{display:none;position:fixed;right:calc(env(safe-area-inset-right,0px) + 18px);bottom:calc(env(safe-area-inset-bottom,0px) + 112px);z-index:9998;align-items:center;justify-content:center;gap:7px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:linear-gradient(135deg,#1E3A5F,#2A7185);color:#fff;font:700 12px "DM Sans",system-ui,sans-serif;cursor:pointer;opacity:.94;box-shadow:0 10px 22px -6px rgba(15,30,55,.55),0 3px 6px rgba(15,30,55,.25);transition:transform .2s ease,box-shadow .2s ease,opacity .2s,background .2s}
   .ttBtn:hover,.ttBtn:focus-visible{opacity:1;transform:translateY(-2px);box-shadow:0 14px 26px -6px rgba(15,30,55,.6),0 4px 8px rgba(15,30,55,.28)}
   .ttBtn:active{transform:scale(.94)}
+  .ttBtn #ttLabel:empty{display:none}
+  .ttBtn{gap:0!important}
+  .ttBtn.on #ttLabel{margin-left:8px}
   .ttBtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
   .ttBtn.on{width:auto;padding:0 16px 0 12px;border-radius:24px;background:#F4B860;color:#1E3A5F;opacity:1}
   .ttBtn.on svg{width:20px;height:20px}
