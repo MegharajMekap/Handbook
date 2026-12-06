@@ -871,6 +871,9 @@
   .setCard{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
   .setText b{display:block;font:700 15px var(--sans);color:var(--ink)}
   .setText p{margin:3px 0 0;font-size:13px;color:var(--mute)}
+  .permList{display:grid;gap:10px}
+  .permList .setCard{padding:13px 18px}
+  .permList .setText p{margin:2px 0 0}
   .mfaBtns{display:flex;gap:8px;flex:none}
   .mfaSetup{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;font-size:13.5px;line-height:1.6}
   .mfaSetup ol{margin:0 0 12px;padding-left:20px}
@@ -957,6 +960,8 @@
     <div class="adminLayout" id="adminLayout">
     <aside class="sideNav" id="sideNav" aria-label="Subsections"></aside>
     <div class="adminMain">
+
+    <div class="limitedNote" id="noAccessNote" hidden>The Super Admin has not given your Admin account access to any section yet. Ask them to turn some on under Settings → Roles &amp; access.</div>
 
     <div id="tabPanelAnalytics" class="tabPanel">
     <div id="superOnly" hidden>
@@ -1485,6 +1490,13 @@
       <p class="setHint">On: the site is light after sunrise and dark after sunset (India time), and visitors can switch it by hand from the menu. Off: everyone always sees the day theme and the dark-mode option is hidden.</p>
       <div class="annMsg" id="dnMsg"></div>
 
+      <div id="permCard" hidden>
+        <div class="sectionHead" style="margin-top:28px"><h2><span class="dot" style="background:#3B82F6"></span>Roles &amp; access</h2></div>
+        <p class="sectionNote">Choose what a regular Admin can see and do. You, the Super Admin, always have everything. This is enforced by the database, not just hidden on screen, and changes apply within seconds.</p>
+        <div class="permList" id="permList"></div>
+        <div class="annMsg" id="permMsg"></div>
+      </div>
+
       <div id="mfaCard" hidden>
         <div class="setCard" style="margin-top:22px">
           <div class="setText">
@@ -1941,7 +1953,7 @@ function stopDashboard(){
   document.getElementById("notifBadge").hidden = true;
   document.getElementById("evAuditSection").hidden = true;
   document.getElementById("tabBtnAnalytics").hidden = true;
-  navSuper = false;
+  navSuper = false; adminPerms = {}; lastView = { sec: "", item: "" };
   switchTab("announcements");
 
   document.getElementById("annList").innerHTML = '<div class="empty">Loading…</div>';
@@ -1977,17 +1989,17 @@ const NAV = [
     { id: "visits", label: "Visitor log", panel: "analytics", block: "secVisits" }
   ]},
   { id: "content", btn: "tabBtnContent", title: "Content", items: [
-    { id: "announcements", label: "Announcements", panel: "announcements", block: "blkAnnouncements", activity: "annActivity" },
+    { id: "announcements", label: "Announcements", panel: "announcements", block: "blkAnnouncements", activity: "annActivity", perm: "announcements" },
     { id: "annActivity", label: "Announcement activity", panel: "announcements", block: "auditSection", superOnly: true, hidden: true },
-    { id: "events", label: "Calendar events", panel: "events", block: "blkEvents", activity: "evActivity" },
+    { id: "events", label: "Calendar events", panel: "events", block: "blkEvents", activity: "evActivity", perm: "events" },
     { id: "evActivity", label: "Calendar activity", panel: "events", block: "evAuditSection", superOnly: true, hidden: true }
   ]},
   { id: "recordings", btn: "tabBtnRecordings", title: "Classes", start: "joinLinks", items: [
-    { id: "recSessions", label: "Add class session", panel: "recordings", block: "blkRecSessions", group: "Setup" },
-    { id: "recSubjects", label: "Subjects", panel: "recordings", block: "blkRecSubjects", group: "Setup" },
-    { id: "joinLinks", label: "Class joining links", panel: "recordings", block: "blkJoinLinks", group: "Before class" },
-    { id: "recLinks", label: "Class recordings", panel: "recordings", block: "blkRecLinks", group: "After class" },
-    { id: "recSummaries", label: "Class summaries", panel: "recordings", block: "blkRecSummaries", group: "After class" }
+    { id: "recSessions", label: "Add class session", panel: "recordings", block: "blkRecSessions", group: "Setup", perm: "sessions" },
+    { id: "recSubjects", label: "Subjects", panel: "recordings", block: "blkRecSubjects", group: "Setup", perm: "sessions" },
+    { id: "joinLinks", label: "Class joining links", panel: "recordings", block: "blkJoinLinks", group: "Before class", perm: "joinLinks" },
+    { id: "recLinks", label: "Class recordings", panel: "recordings", block: "blkRecLinks", group: "After class", perm: "recordings" },
+    { id: "recSummaries", label: "Class summaries", panel: "recordings", block: "blkRecSummaries", group: "After class", perm: "summaries" }
   ]},
   { id: "access", btn: "tabBtnRequests", title: "Admin access", items: [
     { id: "requests", label: "Access requests", panel: "requests", block: "blkReqs", activity: "history" },
@@ -1996,15 +2008,36 @@ const NAV = [
     { id: "history", label: "Request history", panel: "requests", block: "blkHist", superOnly: true, hidden: true }
   ]},
   { id: "notifs", btn: "tabBtnNotifs", title: "Notifications", items: [
-    { id: "notifs", label: "Notifications", panel: "notifs", block: "blkNotifs" }
+    { id: "notifs", label: "Notifications", panel: "notifs", block: "blkNotifs", perm: "notifications" }
   ]},
   { id: "settings", btn: "tabBtnSettings", title: "Settings", items: [
-    { id: "settings", label: "Site settings", panel: "settings", block: "blkSettings" }
+    { id: "settings", label: "Site settings", panel: "settings", block: "blkSettings", perm: "settings" }
   ]}
 ];
+/* what a regular Admin may use is set by the Super Admin (database "adminPerms", missing = allowed) */
+let adminPerms = {};
+let lastView = { sec: "", item: "" };
+const SUPER_ONLY_SECTIONS = { analytics: 1, access: 1 };
+function permOk(i){ return navSuper || !i.perm || adminPerms[i.perm] !== false; }
+function sectionOpen(s){
+  if(!navSuper && SUPER_ONLY_SECTIONS[s.id]) return false;
+  return s.items.some(function(i){ return !i.hidden && !i.superOnly && permOk(i) || (navSuper && !i.hidden); });
+}
+function applyPerms(){
+  NAV.forEach(function(s){ document.getElementById(s.btn).hidden = !sectionOpen(s); });
+  const anyOpen = NAV.some(sectionOpen);
+  document.getElementById("noAccessNote").hidden = anyOpen;
+  if(lastView.sec) showView(lastView.sec, lastView.item);
+}
 function showView(secId, itemId){
-  const sec = NAV.filter(function(s){ return s.id === secId; })[0] || NAV[1];
-  const all = sec.items.filter(function(i){ return !i.superOnly || navSuper; });
+  let sec = NAV.filter(function(s){ return s.id === secId; })[0] || NAV[1];
+  if(!sectionOpen(sec)){                       // not allowed to see this section: go to the first one that is open
+    const alt = NAV.filter(sectionOpen)[0];
+    if(!alt){ Object.keys(NAV_PANELS).forEach(function(p){ document.getElementById(NAV_PANELS[p]).hidden = true; }); document.getElementById("sideNav").hidden = true; document.getElementById("adminLayout").classList.add("noSide"); return; }
+    sec = alt; itemId = "";
+  }
+  lastView = { sec: sec.id, item: itemId || "" };
+  const all = sec.items.filter(function(i){ return (!i.superOnly || navSuper) && permOk(i); });
   const items = all.filter(function(i){ return !i.hidden; });          // what the side menu lists
   const item = all.filter(function(i){ return i.id === itemId; })[0] ||
                all.filter(function(i){ return i.id === sec.start; })[0] || items[0];
@@ -2067,6 +2100,11 @@ function startDashboard(isSuper){
   document.getElementById("evAuditSection").hidden = !isSuper;
   document.getElementById("tabBtnAnalytics").hidden = !isSuper;
   navSuper = isSuper;
+  trackListener(db.ref("adminPerms"), function(snap){
+    adminPerms = snap.val() || {};
+    applyPerms();
+    if(window.renderPerms) window.renderPerms();
+  }, function(){ adminPerms = {}; applyPerms(); });
   switchTab(isSuper ? "analytics" : "announcements");
 
   startAnnouncements();
@@ -2120,6 +2158,44 @@ function startAnnouncements(){
       dnMsg.className = "annMsg err";
     }).finally(function(){ dnToggle.disabled = false; });
   });
+  /* ---- roles & access: what a regular Admin may use (database "adminPerms"; missing = allowed) ---- */
+  (function(){
+    const card = document.getElementById("permCard");
+    card.hidden = !navSuper;
+    if(!navSuper) return;
+    const PERMS = [
+      { k: "announcements", t: "Announcements", d: "Post, edit and delete announcements." },
+      { k: "events", t: "Calendar events", d: "Add and edit calendar events (these also post an automatic announcement)." },
+      { k: "sessions", t: "Class sessions & subjects", d: "Add class sessions and manage subjects." },
+      { k: "joinLinks", t: "Class joining links", d: "Set the Zoom link and live-class breaks." },
+      { k: "recordings", t: "Class recordings", d: "Add and see recording links." },
+      { k: "summaries", t: "Class summaries", d: "Write class summaries." },
+      { k: "notifications", t: "Notifications", d: "See the activity feed of other admins." },
+      { k: "settings", t: "Site settings", d: "Change site-wide switches such as the day / night theme." }
+    ];
+    const list = document.getElementById("permList"), msg = document.getElementById("permMsg");
+    window.renderPerms = function(){
+      list.innerHTML = PERMS.map(function(p){
+        const on = adminPerms[p.k] !== false;
+        return '<div class="setCard"><div class="setText"><b>' + p.t + '</b><p>' + p.d + '</p></div>' +
+          '<label class="switch"><input type="checkbox" data-perm="' + p.k + '"' + (on ? " checked" : "") + '><span class="switchTrack"><i></i></span></label></div>';
+      }).join("");
+    };
+    window.renderPerms();
+    list.addEventListener("change", function(e){
+      const cb = e.target.closest("input[data-perm]"); if(!cb) return;
+      cb.disabled = true; msg.className = "annMsg";
+      db.ref("adminPerms/" + cb.dataset.perm).set(cb.checked).then(function(){
+        msg.textContent = "Saved. Admins " + (cb.checked ? "can now use" : "can no longer use") + " " + PERMS.filter(function(p){ return p.k === cb.dataset.perm; })[0].t + ".";
+        msg.className = "annMsg ok";
+      }).catch(function(err){
+        cb.checked = !cb.checked;
+        msg.textContent = "Could not save: " + err.message + " (publish the latest database rules)";
+        msg.className = "annMsg err";
+      }).finally(function(){ cb.disabled = false; });
+    });
+  })();
+
   /* ---- two-factor authentication (authenticator app), Super Admin only ---- */
   (function(){
     const card = document.getElementById("mfaCard");

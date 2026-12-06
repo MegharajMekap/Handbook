@@ -43,30 +43,37 @@
     },
     "joinLinks": {
       ".read": true,
-      ".write": "auth != null && root.child('roles').child(auth.uid).exists()",
+      ".write": "auth != null && root.child('roles').child(auth.uid).exists() && (root.child('roles').child(auth.uid).val() == 'super' || root.child('adminPerms').child('joinLinks').val() != false)",
       "$k": {
         ".validate": "!newData.exists() || (newData.child('url').isString() && newData.child('url').val().length <= 500 && newData.child('url').val().matches(/^https:\\/\\/([a-z0-9-]+\\.)*zoom\\.us\\/j\\/[0-9]/) && (!newData.child('passcode').exists() || (newData.child('passcode').isString() && newData.child('passcode').val().length <= 50)))"
       }
     },
     "liveBreak": {
       ".read": true,
-      ".write": "auth != null && root.child('roles').child(auth.uid).exists()",
+      ".write": "auth != null && root.child('roles').child(auth.uid).exists() && (root.child('roles').child(auth.uid).val() == 'super' || root.child('adminPerms').child('joinLinks').val() != false)",
       "$k": {
         ".validate": "!newData.exists() || (newData.hasChildren(['from', 'to']) && newData.child('from').isNumber() && newData.child('to').isNumber() && newData.child('to').val() > newData.child('from').val() && newData.child('to').val() - newData.child('from').val() <= 3600000 && (!newData.child('off').exists() || newData.child('off').isBoolean()) && (data.exists() || (newData.child('from').val() <= now + 600000 && newData.child('from').val() >= now - 600000)))"
       }
     },
     "classSummaries": {
       ".read": "auth != null",
-      ".write": "auth != null && root.child('roles').child(auth.uid).exists()",
+      ".write": "auth != null && root.child('roles').child(auth.uid).exists() && (root.child('roles').child(auth.uid).val() == 'super' || root.child('adminPerms').child('summaries').val() != false)",
       "$k": {
         ".validate": "!newData.exists() || (newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 2000)"
       }
     },
     "appSettings": {
       ".read": true,
-      ".write": "auth != null && root.child('roles').child(auth.uid).exists()",
+      ".write": "auth != null && root.child('roles').child(auth.uid).exists() && (root.child('roles').child(auth.uid).val() == 'super' || root.child('adminPerms').child('settings').val() != false)",
       "dayNightTheme": {
         ".validate": "newData.isBoolean()"
+      }
+    },
+    "adminPerms": {
+      ".read": "auth != null && root.child('roles').child(auth.uid).exists()",
+      ".write": "auth != null && root.child('roles').child(auth.uid).val() == 'super'",
+      "$k": {
+        ".validate": "$k.matches(/^(announcements|events|sessions|joinLinks|recordings|summaries|notifications|settings)$/) && newData.isBoolean()"
       }
     },
     "users": {
@@ -83,14 +90,14 @@
     },
     "announcements": {
       ".read": true,
-      ".write": "auth != null && root.child('roles').child(auth.uid).exists()",
+      ".write": "auth != null && root.child('roles').child(auth.uid).exists() && (root.child('roles').child(auth.uid).val() == 'super' || root.child('adminPerms').child('announcements').val() != false)",
       "$annId": {
         ".validate": "newData.child('text').isString() && newData.child('text').val().length <= 200"
       }
     },
     "calendarEvents": {
       ".read": true,
-      ".write": "auth != null && root.child('roles').child(auth.uid).exists()",
+      ".write": "auth != null && root.child('roles').child(auth.uid).exists() && (root.child('roles').child(auth.uid).val() == 'super' || root.child('adminPerms').child('events').val() != false)",
       "$eventId": {
         ".validate": "newData.child('title').isString() && newData.child('title').val().length <= 120 && newData.child('date').val().matches(/^\\d{4}-\\d{2}-\\d{2}$/)"
       }
@@ -104,7 +111,7 @@
       }
     },
     "notifications": {
-      ".read": "auth != null && root.child('roles').child(auth.uid).exists()",
+      ".read": "auth != null && root.child('roles').child(auth.uid).exists() && (root.child('roles').child(auth.uid).val() == 'super' || root.child('adminPerms').child('notifications').val() != false)",
       ".indexOn": ["ts"],
       "$nid": {
         ".write": "auth != null && ((!data.exists() && root.child('roles').child(auth.uid).exists()) || ($nid == 'req_' + auth.uid && root.child('adminRequests').child(auth.uid).exists()))",
@@ -142,29 +149,29 @@
       }
     },
     "recordingUrls": {
-      ".read": "auth != null && root.child('roles').child(auth.uid).exists()",
-      ".write": "auth != null && root.child('roles').child(auth.uid).exists()",
+      ".read": "auth != null && root.child('roles').child(auth.uid).exists() && (root.child('roles').child(auth.uid).val() == 'super' || root.child('adminPerms').child('recordings').val() != false)",
+      ".write": "auth != null && root.child('roles').child(auth.uid).exists() && (root.child('roles').child(auth.uid).val() == 'super' || root.child('adminPerms').child('recordings').val() != false)",
       "$k": {
         ".validate": "!newData.exists() || (newData.child('url').isString() && newData.child('url').val().length <= 500 && newData.child('url').val().matches(/^https:\\/\\//))"
       }
     },
     "recordings": {
-      ".read": "auth != null && root.child('roles').child(auth.uid).exists()",
-      ".write": "auth != null && root.child('roles').child(auth.uid).exists()",
+      ".read": "auth != null && root.child('roles').child(auth.uid).exists() && (root.child('roles').child(auth.uid).val() == 'super' || root.child('adminPerms').child('recordings').val() != false)",
+      ".write": "auth != null && root.child('roles').child(auth.uid).exists() && (root.child('roles').child(auth.uid).val() == 'super' || root.child('adminPerms').child('recordings').val() != false)",
       "$id": {
         ".validate": "!newData.exists() || (newData.child('subject').isString() && newData.child('lecture').isString() && newData.child('date').val().matches(/^\\d{4}-\\d{2}-\\d{2}$/) && (!newData.child('url').exists() || (newData.child('url').isString() && newData.child('url').val().length <= 500 && newData.child('url').val().matches(/^https:\\/\\//))))"
       }
     },
     "classes": {
       ".read": true,
-      ".write": "auth != null && root.child('roles').child(auth.uid).exists()",
+      ".write": "auth != null && root.child('roles').child(auth.uid).exists() && (root.child('roles').child(auth.uid).val() == 'super' || root.child('adminPerms').child('sessions').val() != false)",
       "$id": {
         ".validate": "!newData.exists() || (newData.child('subject').isString() && newData.child('subject').val().length <= 80 && newData.child('lecture').isString() && newData.child('lecture').val().length <= 80 && newData.child('date').val().matches(/^\\d{4}-\\d{2}-\\d{2}$/) && !newData.hasChild('url') && !newData.hasChild('passcode'))"
       }
     },
     "recordingSubjects": {
       ".read": true,
-      ".write": "auth != null && root.child('roles').child(auth.uid).exists()",
+      ".write": "auth != null && root.child('roles').child(auth.uid).exists() && (root.child('roles').child(auth.uid).val() == 'super' || root.child('adminPerms').child('sessions').val() != false)",
       "$k": {
         ".validate": "!newData.exists() || (newData.child('name').isString() && newData.child('name').val().length <= 80 && newData.child('code').isString() && newData.child('code').val().length <= 8 && newData.child('color').val().matches(/^#[0-9a-fA-F]{6}$/))"
       }
