@@ -5040,7 +5040,7 @@ PANELS.forEach(p => {
     const email = (u && u.email) || "";
     const name = (u && u.displayName) || (email ? email.split("@")[0] : "");
     var parts = (((u && u.displayName) || "").trim().split(/\s+/)).filter(Boolean);
-    var ini = !parts.length ? "Me" : parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : parts[0].slice(0, 2);
+    var ini = !parts.length ? (email.split("@")[0] || "?").slice(0, 2) : parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : parts[0].slice(0, 2);
     put("pAvLetters", ini); put("sbAvLetters", ini);
     put("sbName", name || "Guest"); put("sbSub", email || "Tap to sign in");
   }
