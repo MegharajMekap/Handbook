@@ -12,6 +12,7 @@
 <script>
 /* "View as" (Super Admin only): ?viewas=<uid>&who=<email> shows this page the way that admin sees it, read-only.
    It does nothing unless the signed-in account is the Super Admin (checked after sign-in below). */
+window.mekapPerms = {};   // what the Super Admin has switched off for regular Admins (database "adminPerms")
 window.mekapViewAs = (function(){
   try{
     var q = new URLSearchParams(location.search), u = q.get("viewas");
@@ -1713,7 +1714,8 @@ window.mekapViewAs = (function(){
   .viewAsBar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);padding:9px 10px 9px 16px;border-radius:999px;background:#1E3A5F;color:#fff;font:600 13px/1.4 "DM Sans",system-ui,sans-serif;box-shadow:0 14px 30px -10px rgba(15,30,55,.6)}
   .viewAsBar[hidden]{display:none}
   .viewAsBar button{border:0;border-radius:999px;background:#F4B860;color:#1E3A5F;font:700 13px "DM Sans",system-ui,sans-serif;padding:7px 14px;cursor:pointer;white-space:nowrap}
-  body.vaNoRec #tabBtn-recordings,body.vaNoRec #tabBtn-notes{display:none}
+  body.permNoRec #tabBtn-recordings,body.permNoRec #tabBtn-notes{display:none!important}
+  body.permNoSum #tabBtn-summary{display:none!important}
   .authField{margin-bottom:13px}
   .authField[hidden]{display:none}
   .authField label{display:block;font-size:12px;font-weight:700;color:var(--ink-soft);margin-bottom:6px;text-transform:uppercase;letter-spacing:.03em}
@@ -3880,6 +3882,7 @@ window.mekapViewAs = (function(){
             if(snap.val() === "super" && window.mekapViewAsStart) window.mekapViewAsStart(); else window.mekapViewAs = null;   // only the Super Admin can use it
           }
           emitAuth(user);
+          if(window.mekapWatchOwnPerms) window.mekapWatchOwnPerms(snap.val() === "admin");
           if(window.mekapSetSuper) window.mekapSetSuper(snap.val() === "super" || snap.val() === "admin");
           // lets the Super Admin see this admin's email in the dashboard's "Current admins"
           if(snap.val() && user.email) firebase.database().ref("adminEmails/" + user.uid).set(user.email).catch(function(){});
@@ -3902,6 +3905,7 @@ window.mekapViewAs = (function(){
       profilePhoto.hidden = true;
       profileMenu.hidden = true;
       adminDashLink.hidden = true;
+      if(window.mekapWatchOwnPerms) window.mekapWatchOwnPerms(false);
       if(window.mekapSetSuper) window.mekapSetSuper(false);
       profileBtn.setAttribute("aria-label", "Sign in or create account");
       roleKnown = false;
@@ -4762,6 +4766,8 @@ function setTab(name, userAction){
   if(name === "home" && window.innerWidth > 640) name = window.isSuper ? "recordings" : "calendar";
   // admins can open every tab; signed-in users also get the class summary; everyone else only the calendar (and Home)
   if(name !== "home" && !window.isSuper && !(name === "summary" && isSignedIn())) name = "calendar";
+  // sections the Super Admin has switched off for Admins (Roles & access)
+  if(((name === "recordings" || name === "notes") && window.mekapPerms.recordings === false) || (name === "summary" && window.mekapPerms.summaries === false)) name = "calendar";
   PANELS.forEach(p => {
     document.getElementById("panel-" + p).hidden = p !== name;
     document.getElementById("tabBtn-" + p).setAttribute("aria-selected", p === name);
@@ -5399,13 +5405,27 @@ window.mekapViewAsStart = function(){
   document.getElementById("viewAsWho").textContent = v.email || "an Admin";
   document.getElementById("viewAsBar").hidden = false;
   document.getElementById("viewAsExit").addEventListener("click", function(){ location.href = "admin.html"; });
-  firebase.database().ref("adminPerms").on("value", function(snap){
-    v.perms = snap.val() || {};
-    const noRec = v.perms.recordings === false;
-    document.body.classList.toggle("vaNoRec", noRec);
-    if(noRec && (document.body.getAttribute("data-activetab") === "recordings" || document.body.getAttribute("data-activetab") === "notes")) setTab("calendar");
-    if(window.mekapAuthState && window.mekapAuthState.user) window.dispatchEvent(new CustomEvent("mekap-auth", { detail: window.mekapAuthState }));
-  });
+  firebase.database().ref("adminPerms").on("value", function(snap){ window.mekapSetPerms(snap.val() || {}); });
+};
+/* applies the Super Admin's Roles & access switches to this page (for a regular Admin, and in the "View as" preview) */
+window.mekapSetPerms = function(perms){
+  window.mekapPerms = perms || {};
+  const noRec = window.mekapPerms.recordings === false, noSum = window.mekapPerms.summaries === false;
+  document.body.classList.toggle("permNoRec", noRec);
+  document.body.classList.toggle("permNoSum", noSum);
+  const t = document.body.getAttribute("data-activetab");
+  if(((t === "recordings" || t === "notes") && noRec) || (t === "summary" && noSum)) setTab("calendar");
+  if(window.mekapAuthState && window.mekapAuthState.user) window.dispatchEvent(new CustomEvent("mekap-auth", { detail: window.mekapAuthState }));
+};
+let adminPermsRef = null;
+window.mekapWatchOwnPerms = function(isAdmin){      // a signed-in regular Admin follows the switches live
+  if(isAdmin && !adminPermsRef){
+    adminPermsRef = firebase.database().ref("adminPerms");
+    adminPermsRef.on("value", function(snap){ window.mekapSetPerms(snap.val() || {}); }, function(){});
+  } else if(!isAdmin && adminPermsRef){
+    adminPermsRef.off(); adminPermsRef = null;
+    if(!(window.mekapViewAs && window.mekapViewAs.active)) window.mekapSetPerms({});
+  }
 };
 window.mekapSetSuper = function(isSuper){
   watchRemoteRecordings(!!isSuper);
@@ -5708,7 +5728,7 @@ window.mekapSetSuper = function(isSuper){
     labelEl.textContent = onBreak ? "☕ Break" : "Live now";
     bar.classList.toggle("onbreak", onBreak);
     // admin button: start a break, end a manual one, or cancel (suspend) a scheduled one
-    const mode = !window.isSuper || (window.mekapViewAs && window.mekapViewAs.active && window.mekapViewAs.perms.joinLinks === false) ? "" : onBreak ? (eb.kind === "manual" ? "end" : "cancel") : "start";
+    const mode = !window.isSuper || window.mekapPerms.joinLinks === false ? "" : onBreak ? (eb.kind === "manual" ? "end" : "cancel") : "start";
     breakBtn.hidden = !mode;
     if(mode && breakBtn.dataset.mode !== mode){
       breakBtn.dataset.mode = mode;

@@ -56,7 +56,7 @@
       }
     },
     "classSummaries": {
-      ".read": "auth != null",
+      ".read": "auth != null && (!root.child('roles').child(auth.uid).exists() || root.child('roles').child(auth.uid).val() == 'super' || root.child('adminPerms').child('summaries').val() != false)",
       ".write": "auth != null && root.child('roles').child(auth.uid).exists() && (root.child('roles').child(auth.uid).val() == 'super' || root.child('adminPerms').child('summaries').val() != false)",
       "$k": {
         ".validate": "!newData.exists() || (newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 2000)"
