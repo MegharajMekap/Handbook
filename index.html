@@ -10,6 +10,28 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1B4B8F">
 <script>
+/* Time travel (Super Admin only): a date/time picked with the small clock button makes this tab behave as if it were then.
+   Kept per tab (sessionStorage) and only honoured on a browser that has signed in as the Super Admin. Firebase keeps real time. */
+(function(){
+  window.mekapRealDate = Date;
+  try{
+    var raw = sessionStorage.getItem("mekapFake");
+    if(!raw || localStorage.getItem("mekapSuperRole") !== "1") return;
+    var o = JSON.parse(raw), off = o.t - o.s;
+    if(!isFinite(off)) return;
+    var RD = Date;
+    /* only the direct caller counts: Firebase itself keeps real time, page code (even when run from a Firebase callback) gets the pretend time */
+    var real = function(){ try{ return /firebasejs|gstatic\.com/.test(((new Error().stack || "").split("\n")[3]) || ""); }catch(e){ return false; } };
+    var FD = class extends RD {
+      constructor(...a){ if(a.length) super(...a); else super(real() ? RD.now() : RD.now() + off); }
+      static now(){ return real() ? RD.now() : RD.now() + off; }
+    };
+    window.Date = FD;
+    window.mekapFake = { target: o.t, setAt: o.s, offset: off };
+  }catch(e){}
+})();
+</script>
+<script>
 /* "View as" (Super Admin only): ?viewas=<uid>&who=<email> shows this page the way that admin sees it, read-only.
    It does nothing unless the signed-in account is the Super Admin (checked after sign-in below). */
 window.mekapPerms = {};   // what the Super Admin has switched off for regular Admins (database "adminPerms")
@@ -1714,6 +1736,21 @@ window.mekapViewAs = (function(){
   .viewAsBar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);padding:9px 10px 9px 16px;border-radius:999px;background:#1E3A5F;color:#fff;font:600 13px/1.4 "DM Sans",system-ui,sans-serif;box-shadow:0 14px 30px -10px rgba(15,30,55,.6)}
   .viewAsBar[hidden]{display:none}
   .viewAsBar button{border:0;border-radius:999px;background:#F4B860;color:#1E3A5F;font:700 13px "DM Sans",system-ui,sans-serif;padding:7px 14px;cursor:pointer;white-space:nowrap}
+  .ttBtn{display:none;position:fixed;right:8px;bottom:8px;z-index:9998;align-items:center;gap:5px;height:22px;min-width:22px;padding:0 4px;border:0;border-radius:11px;background:rgba(30,58,95,.5);color:#fff;font:700 10.5px "DM Sans",system-ui,sans-serif;cursor:pointer;opacity:.4;transition:opacity .2s,background .2s}
+  .ttBtn:hover,.ttBtn:focus-visible{opacity:1}
+  .ttBtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;margin:0 auto}
+  .ttBtn.on{opacity:1;background:#F4B860;color:#1E3A5F;padding:0 9px 0 6px;height:26px;border-radius:13px}
+  .ttBtn.on svg{margin:0}
+  body.superRole .ttBtn{display:inline-flex}
+  .ttPanel{position:fixed;right:8px;bottom:38px;z-index:9999;width:260px;max-width:calc(100vw - 16px);padding:14px;border-radius:16px;background:#fff;color:#334155;box-shadow:0 20px 44px -14px rgba(15,30,55,.45),0 0 0 1px rgba(15,30,55,.08);font:500 12.5px/1.45 "DM Sans",system-ui,sans-serif}
+  .ttPanel[hidden]{display:none}
+  .ttPanel b{display:block;font:800 14px "Manrope","DM Sans",sans-serif;color:#1E3A5F;margin-bottom:4px}
+  .ttPanel p{margin:0 0 10px;color:#64748B}
+  .ttPanel input{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #D9E2EC;border-radius:10px;font:600 13px "DM Sans",system-ui,sans-serif;color:#1E3A5F;margin-bottom:8px}
+  .ttRow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.ttRow:last-child{grid-template-columns:1fr 1fr}
+  .ttRow button{border:1px solid #D9E2EC;background:#F8FAFC;border-radius:9px;padding:7px 2px;font:700 12px "DM Sans",system-ui,sans-serif;color:#1E3A5F;cursor:pointer;white-space:nowrap}
+  .ttRow .ttGo{background:#1E3A5F;border-color:#1E3A5F;color:#fff}
+  @media (max-width:640px){ .ttBtn,.ttPanel{bottom:calc(env(safe-area-inset-bottom,0px) + 74px)} .ttPanel{bottom:calc(env(safe-area-inset-bottom,0px) + 102px)} }
   body.permNoRec #tabBtn-recordings,body.permNoRec #tabBtn-notes{display:none!important}
   body.permNoSum #tabBtn-summary{display:none!important}
   .authField{margin-bottom:13px}
@@ -3192,6 +3229,14 @@ window.mekapViewAs = (function(){
   </div>
 </div>
 
+<button type="button" class="ttBtn" id="ttBtn" title="Time travel (Super Admin): see the page as of another date and time" aria-label="Time travel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="ttLabel"></span></button>
+<div class="ttPanel" id="ttPanel" hidden>
+  <b>Time travel</b>
+  <p>Pick a date and time. This tab then behaves as if it were that moment (today's classes, live banner, calendar, hero). It only affects this tab.</p>
+  <input type="datetime-local" id="ttInput">
+  <div class="ttRow"><button type="button" data-tt="-7">−1 wk</button><button type="button" data-tt="-1">−1 day</button><button type="button" data-tt="1">+1 day</button><button type="button" data-tt="7">+1 wk</button></div>
+  <div class="ttRow"><button type="button" class="ttGo" id="ttGo">Go</button><button type="button" id="ttNow">Back to now</button></div>
+</div>
 <div class="viewAsBar" id="viewAsBar" hidden><span>Viewing the home page as <b id="viewAsWho">an Admin</b> · read-only</span><button type="button" id="viewAsExit">Back to admin</button></div>
 
 <a class="livebar" id="livebar" hidden target="_blank" rel="noopener">
@@ -3505,7 +3550,7 @@ window.mekapViewAs = (function(){
   const onlineEl = document.getElementById("visitorOnline");
   const totalEl = document.getElementById("visitorTotal");
 
-  if(pill && !window.mekapViewAs){
+  if(pill && !window.mekapViewAs && !window.mekapFake){
     const presenceRef = db.ref("presence").push();
     db.ref(".info/connected").on("value", snap => {
       if(snap.val() !== true) return;
@@ -3583,7 +3628,7 @@ window.mekapViewAs = (function(){
   let visitLogPath = null;
 
   function writeVisitLog(locationFields){
-    if(window.mekapViewAs) return;      // previews are not real visits
+    if(window.mekapViewAs || window.mekapFake) return;      // previews and time travel are not real visits
     const ref = db.ref("visitorLog").push();
     visitLogPath = "visitorLog/" + ref.key;
     ref.set(Object.assign({
@@ -3941,6 +3986,11 @@ window.mekapViewAs = (function(){
           adminDashLink.hidden = !snap.val();
           roleLoading.hidden = true;
           roleKnown = true;
+          try{
+            if(snap.val() === "super") localStorage.setItem("mekapSuperRole", "1");
+            else { localStorage.removeItem("mekapSuperRole"); if(window.mekapFake){ sessionStorage.removeItem("mekapFake"); location.reload(); } }
+          }catch(e){}
+          document.body.classList.toggle("superRole", snap.val() === "super");
           if(window.mekapViewAs){
             if(snap.val() === "super" && window.mekapViewAsStart) window.mekapViewAsStart(); else window.mekapViewAs = null;   // only the Super Admin can use it
           }
@@ -3968,6 +4018,8 @@ window.mekapViewAs = (function(){
       profilePhoto.hidden = true;
       profileMenu.hidden = true;
       adminDashLink.hidden = true;
+      try{ localStorage.removeItem("mekapSuperRole"); if(window.mekapFake){ sessionStorage.removeItem("mekapFake"); location.reload(); } }catch(e){}
+      document.body.classList.remove("superRole");
       if(window.mekapWatchOwnPerms) window.mekapWatchOwnPerms(false);
       if(window.mekapSetSuper) window.mekapSetSuper(false);
       profileBtn.setAttribute("aria-label", "Sign in or create account");
@@ -5834,6 +5886,7 @@ window.mekapSetSuper = function(isSuper){
     const r = currentClass();
     if(!r || !r._key || !window.isSuper) return;
     if(window.mekapViewAs && window.mekapViewAs.active){ alert("This is a read-only preview. Nothing was changed."); return; }
+    if(window.mekapFake){ alert("Time travel is on, so the clock is not real. Go back to now before changing a live break."); return; }
     const now = Date.now(), eb = effectiveBreak(r), mode = breakBtn.dataset.mode;
     let data;
     if(mode === "end" && eb && eb.kind === "manual") data = { from: eb.from, to: Math.max(now, eb.from + 1) };   // finish now
@@ -6663,6 +6716,37 @@ window.mekapSetSuper = function(isSuper){
   document.getElementById("joinX").addEventListener("click", rest);
   ov.addEventListener("click", function(e){ if(e.target === ov) rest(); });
   document.addEventListener("keydown", function(e){ if(e.key === "Escape" && !ov.hidden) rest(); });
+})();
+</script>
+<script>
+/* time travel control (Super Admin): the page itself is re-run at the chosen moment by reloading this tab */
+(function(){
+  var btn = document.getElementById("ttBtn"), panel = document.getElementById("ttPanel"), input = document.getElementById("ttInput"), label = document.getElementById("ttLabel");
+  if(!btn) return;
+  var RD = window.mekapRealDate || Date;
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+  function local(ms){ var d = new RD(ms); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+  function nowMs(){ return window.mekapFake ? RD.now() + window.mekapFake.offset : RD.now(); }
+  function show(ms){ return new RD(ms).toLocaleString("en-IN", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); }
+  function refresh(){
+    btn.classList.toggle("on", !!window.mekapFake);
+    label.textContent = window.mekapFake ? show(nowMs()) : "";
+  }
+  function go(ms){
+    if(!isFinite(ms)) return;
+    try{ sessionStorage.setItem("mekapFake", JSON.stringify({ t: ms, s: RD.now() })); }catch(e){}
+    location.reload();
+  }
+  btn.addEventListener("click", function(e){ e.stopPropagation(); panel.hidden = !panel.hidden; if(!panel.hidden) input.value = local(nowMs()); });
+  document.addEventListener("click", function(e){ if(!panel.hidden && !panel.contains(e.target) && e.target !== btn) panel.hidden = true; });
+  document.getElementById("ttGo").addEventListener("click", function(){ if(input.value) go(new RD(input.value).getTime()); });
+  document.getElementById("ttNow").addEventListener("click", function(){ try{ sessionStorage.removeItem("mekapFake"); }catch(e){} location.reload(); });
+  panel.addEventListener("click", function(e){
+    var b = e.target.closest("[data-tt]"); if(!b) return;
+    go(nowMs() + (+b.dataset.tt) * 86400000);
+  });
+  refresh();
+  setInterval(refresh, 30000);
 })();
 </script>
 <script>
