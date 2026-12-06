@@ -871,6 +871,12 @@
   .setCard{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
   .setText b{display:block;font:700 15px var(--sans);color:var(--ink)}
   .setText p{margin:3px 0 0;font-size:13px;color:var(--mute)}
+  .previewBar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 16px;padding:10px 16px;border-radius:14px;background:#1E3A5F;color:#fff;font-size:13px;line-height:1.5;box-shadow:0 10px 24px -12px rgba(30,58,95,.7)}
+  .previewBar[hidden]{display:none}
+  .previewBar svg{width:16px;height:16px;fill:none;stroke:#F4B860;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;margin-right:8px}
+  .previewBar button{border:0;border-radius:10px;background:#F4B860;color:#1E3A5F;font:700 13px inherit;font-family:inherit;padding:7px 14px;cursor:pointer}
+  body.viewAsAdmin .tabPanel{pointer-events:none;user-select:text}
+  body.viewAsAdmin .tabPanel a[href]{pointer-events:none}
   .permList{display:grid;gap:10px}
   .permList .setCard{padding:13px 18px}
   .permList .setText p{margin:2px 0 0}
@@ -942,6 +948,7 @@
         </div>
       </div>
       <div class="topbarActions">
+        <button class="homeBtn" id="previewBtn" type="button" hidden title="See the dashboard exactly as a regular Admin sees it"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>View as Admin</button>
         <button class="homeBtn" id="refreshBtn" type="button" title="Hard refresh"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M20 20v-6h-6M4.5 9a8 8 0 0113.9-3.5L20 9M4 15l1.6 3.5A8 8 0 0019.5 15"/></svg>Refresh</button>
         <a class="homeBtn" href="index.html"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</a>
         <button class="signout" id="signOutBtn"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>Sign out</button>
@@ -960,6 +967,11 @@
     <div class="adminLayout" id="adminLayout">
     <aside class="sideNav" id="sideNav" aria-label="Subsections"></aside>
     <div class="adminMain">
+
+    <div class="previewBar" id="previewBar" hidden>
+      <span><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Previewing what a regular <b>Admin</b> sees. Read-only: buttons inside the pages are switched off. Permission changes show up here live.</span>
+      <button type="button" id="previewExit">Exit preview</button>
+    </div>
 
     <div class="limitedNote" id="noAccessNote" hidden>The Super Admin has not given your Admin account access to any section yet. Ask them to turn some on under Settings → Roles &amp; access.</div>
 
@@ -1954,6 +1966,10 @@ function stopDashboard(){
   document.getElementById("evAuditSection").hidden = true;
   document.getElementById("tabBtnAnalytics").hidden = true;
   navSuper = false; adminPerms = {}; lastView = { sec: "", item: "" };
+  realSuper = false; previewing = false;
+  document.body.classList.remove("viewAsAdmin");
+  document.getElementById("previewBar").hidden = true;
+  document.getElementById("previewBtn").hidden = true;
   switchTab("announcements");
 
   document.getElementById("annList").innerHTML = '<div class="empty">Loading…</div>';
@@ -2087,19 +2103,39 @@ document.getElementById("sideNav").addEventListener("click", function(e){
 });
 
 /* ---------- dashboard data ---------- */
-function startDashboard(isSuper){
+let realSuper = false, previewing = false;
+/* shows the Super Admin or the regular Admin version of the page; the preview uses the Admin one */
+function applyRoleView(sup){
   const roleBadge = document.getElementById("roleBadge");
-  roleBadge.hidden = false;
-  roleBadge.textContent = isSuper ? "Super Admin" : "Admin";
-  roleBadge.classList.toggle("admin", !isSuper);
-  document.getElementById("limitedNote").hidden = isSuper;
-  document.getElementById("superOnly").hidden = !isSuper;
-  document.getElementById("superOnlySections").hidden = !isSuper;
-  document.getElementById("auditSection").hidden = !isSuper;
-  document.getElementById("tabBtnRequests").hidden = !isSuper;
-  document.getElementById("evAuditSection").hidden = !isSuper;
-  document.getElementById("tabBtnAnalytics").hidden = !isSuper;
-  navSuper = isSuper;
+  roleBadge.textContent = sup ? "Super Admin" : "Admin";
+  roleBadge.classList.toggle("admin", !sup);
+  document.getElementById("limitedNote").hidden = sup;
+  document.getElementById("superOnly").hidden = !sup;
+  document.getElementById("superOnlySections").hidden = !sup;
+  document.getElementById("auditSection").hidden = !sup;
+  document.getElementById("tabBtnRequests").hidden = !sup;
+  document.getElementById("evAuditSection").hidden = !sup;
+  document.getElementById("tabBtnAnalytics").hidden = !sup;
+  ["permCard", "mfaCard"].forEach(function(id){ const el = document.getElementById(id); if(el) el.hidden = !sup; });
+  navSuper = sup;
+}
+function setPreview(on){
+  if(!realSuper) return;
+  previewing = on;
+  document.body.classList.toggle("viewAsAdmin", on);
+  document.getElementById("previewBar").hidden = !on;
+  document.getElementById("previewBtn").hidden = on;
+  applyRoleView(!on);
+  applyPerms();
+  window.scrollTo(0, 0);
+}
+document.getElementById("previewBtn").addEventListener("click", function(){ setPreview(true); });
+document.getElementById("previewExit").addEventListener("click", function(){ setPreview(false); });
+function startDashboard(isSuper){
+  document.getElementById("roleBadge").hidden = false;
+  realSuper = isSuper;
+  applyRoleView(isSuper);
+  document.getElementById("previewBtn").hidden = !isSuper;
   trackListener(db.ref("adminPerms"), function(snap){
     adminPerms = snap.val() || {};
     applyPerms();
