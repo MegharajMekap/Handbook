@@ -2960,6 +2960,14 @@ window.mekapViewAs = (function(){
     .hero{padding-bottom:22px}
   }
   .sbBrand span{text-transform:none!important;letter-spacing:0!important;font-size:11.5px!important;line-height:1.3;color:var(--mute)}
+
+  /* hero picture: sits fully inside the card with the same gap on the right and at the bottom, a soft shadow, and a quicker float */
+  .heroArt{filter:drop-shadow(0 12px 14px rgba(6,20,42,.38)) drop-shadow(0 2px 3px rgba(6,20,42,.28))}
+  .heroArt svg{overflow:hidden;clip-path:inset(0 round 18px);animation:heroFloat 3s ease-in-out infinite}
+  @keyframes heroFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  @media (max-width:640px){ .heroArt{right:16px!important;bottom:16px!important} }
+  @media (min-width:1181px){ .heroArt{right:26px!important;bottom:26px!important} }
+  @media (prefers-reduced-motion:reduce){.heroArt svg{animation:none}}
 </style>
 <script>
 /* app feel: block pinch zoom, Ctrl + wheel and Ctrl +/-/0 zoom (also covers iOS, which ignores user-scalable=no) */
