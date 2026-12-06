@@ -3081,7 +3081,7 @@ window.mekapViewAs = (function(){
     70%{filter:brightness(1);box-shadow:0 0 0 14px rgba(59,130,246,0)}
     100%{filter:brightness(1);box-shadow:0 0 0 0 rgba(59,130,246,0)}
   }
-  .pAvatar{overflow:hidden;position:relative}.pAvatar .avMan{position:absolute;inset:0;width:100%;height:100%;display:block}.pAvatar #pAvLetters,.pAvatar #sbAvLetters{display:none}
+  .pAvatar{overflow:hidden;position:relative}.pAvatar .avMan{position:absolute;inset:0;width:100%;height:100%;display:block}.pAvatar #pAvLetters,.pAvatar #sbAvLetters{position:absolute;left:0;right:0;bottom:0;height:33%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);color:#312E81;font:800 8.5px/1 var(--sans);letter-spacing:.5px}.pAvatar #pAvLetters:empty,.pAvatar #sbAvLetters:empty{display:none}.pAvatar.sm #sbAvLetters{font-size:10px}
   .pAvatar.attn{animation:avHop 1.5s cubic-bezier(.3,.7,.4,1) .9s 4,avFlash 1.5s ease-out .9s 4}
   @media (prefers-reduced-motion:reduce){.pAvatar.attn{animation:none}}
 
@@ -5039,7 +5039,9 @@ PANELS.forEach(p => {
     const st = window.mekapAuthState, u = st && st.user;
     const email = (u && u.email) || "";
     const name = (u && u.displayName) || (email ? email.split("@")[0] : "");
-    put("pAvLetters", name.slice(0, 2)); put("sbAvLetters", name.slice(0, 2));
+    var parts = (((u && u.displayName) || email.split("@")[0] || "").trim().split(/[\s._\-]+/)).filter(Boolean);
+    var ini = !parts.length ? "" : parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : parts[0].slice(0, 2);
+    put("pAvLetters", ini); put("sbAvLetters", ini);
     put("sbName", name || "Guest"); put("sbSub", email || "Tap to sign in");
   }
   function welcome(){
