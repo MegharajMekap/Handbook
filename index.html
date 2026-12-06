@@ -1736,7 +1736,7 @@ window.mekapViewAs = (function(){
   .viewAsBar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);padding:9px 10px 9px 16px;border-radius:999px;background:#1E3A5F;color:#fff;font:600 13px/1.4 "DM Sans",system-ui,sans-serif;box-shadow:0 14px 30px -10px rgba(15,30,55,.6)}
   .viewAsBar[hidden]{display:none}
   .viewAsBar button{border:0;border-radius:999px;background:#F4B860;color:#1E3A5F;font:700 13px "DM Sans",system-ui,sans-serif;padding:7px 14px;cursor:pointer;white-space:nowrap}
-  .ttBtn{display:none;position:fixed;right:calc(env(safe-area-inset-right,0px) + 18px);bottom:calc(env(safe-area-inset-bottom,0px) + 112px);z-index:9998;align-items:center;justify-content:center;gap:7px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:linear-gradient(135deg,#1E3A5F,#2A7185);color:#fff;font:700 12px "DM Sans",system-ui,sans-serif;cursor:pointer;opacity:.94;box-shadow:0 10px 22px -6px rgba(15,30,55,.55),0 3px 6px rgba(15,30,55,.25);transition:transform .2s ease,box-shadow .2s ease,opacity .2s,background .2s}
+  .ttBtn{display:none;position:fixed;right:calc(env(safe-area-inset-right,0px) + 18px);bottom:calc(env(safe-area-inset-bottom,0px) + 56px);z-index:9998;align-items:center;justify-content:center;gap:7px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:linear-gradient(135deg,#1E3A5F,#2A7185);color:#fff;font:700 12px "DM Sans",system-ui,sans-serif;cursor:pointer;opacity:.94;box-shadow:0 10px 22px -6px rgba(15,30,55,.55),0 3px 6px rgba(15,30,55,.25);transition:transform .2s ease,box-shadow .2s ease,opacity .2s,background .2s}
   .ttBtn:hover,.ttBtn:focus-visible{opacity:1;transform:translateY(-2px);box-shadow:0 14px 26px -6px rgba(15,30,55,.6),0 4px 8px rgba(15,30,55,.28)}
   .ttBtn:active{transform:scale(.94)}
   .ttBtn #ttLabel:empty{display:none}
@@ -1746,7 +1746,7 @@ window.mekapViewAs = (function(){
   .ttBtn.on{width:auto;padding:0 16px 0 12px;border-radius:24px;background:#F4B860;color:#1E3A5F;opacity:1}
   .ttBtn.on svg{width:20px;height:20px}
   body.superRole .ttBtn{display:inline-flex}
-  .ttPanel{position:fixed;right:calc(env(safe-area-inset-right,0px) + 18px);bottom:calc(env(safe-area-inset-bottom,0px) + 166px);z-index:9999;width:260px;max-width:calc(100vw - 16px);padding:14px;border-radius:16px;background:#fff;color:#334155;box-shadow:0 20px 44px -14px rgba(15,30,55,.45),0 0 0 1px rgba(15,30,55,.08);font:500 12.5px/1.45 "DM Sans",system-ui,sans-serif}
+  .ttPanel{position:fixed;right:calc(env(safe-area-inset-right,0px) + 18px);bottom:calc(env(safe-area-inset-bottom,0px) + 110px);z-index:9999;width:260px;max-width:calc(100vw - 16px);padding:14px;border-radius:16px;background:#fff;color:#334155;box-shadow:0 20px 44px -14px rgba(15,30,55,.45),0 0 0 1px rgba(15,30,55,.08);font:500 12.5px/1.45 "DM Sans",system-ui,sans-serif}
   .ttPanel[hidden]{display:none}
   .ttPanel b{display:block;font:800 14px "Manrope","DM Sans",sans-serif;color:#1E3A5F;margin-bottom:4px}
   .ttPanel p{margin:0 0 10px;color:#64748B}
@@ -1754,8 +1754,8 @@ window.mekapViewAs = (function(){
   .ttRow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.ttRow:last-child{grid-template-columns:1fr 1fr}
   .ttRow button{border:1px solid #D9E2EC;background:#F8FAFC;border-radius:9px;padding:7px 2px;font:700 12px "DM Sans",system-ui,sans-serif;color:#1E3A5F;cursor:pointer;white-space:nowrap}
   .ttRow .ttGo{background:#1E3A5F;border-color:#1E3A5F;color:#fff}
-  /* same column and size as the round menu button; one button-height plus a gap above it, and on phones above the tab bar too */
-  @media (max-width:640px){ .ttBtn{bottom:calc(env(safe-area-inset-bottom,0px) + 188px)} .ttPanel{bottom:calc(env(safe-area-inset-bottom,0px) + 242px)} }
+  /* bottom-right corner; on phones above the tab bar */
+  @media (max-width:640px){ .ttBtn{bottom:calc(env(safe-area-inset-bottom,0px) + 132px)} .ttPanel{bottom:calc(env(safe-area-inset-bottom,0px) + 186px)} }
   body.permNoRec #tabBtn-recordings,body.permNoRec #tabBtn-notes{display:none!important}
   body.permNoSum #tabBtn-summary{display:none!important}
   .authField{margin-bottom:13px}
@@ -3072,6 +3072,43 @@ window.mekapViewAs = (function(){
   .heroArt .a-puff{animation:aPuff 2.2s ease-in-out infinite}
   .heroArt .a-puff.p2{animation-delay:.4s}.heroArt .a-puff.p3{animation-delay:.8s}
   @media (prefers-reduced-motion:reduce){.heroArt svg *{animation:none!important}}
+
+  /* first seconds on the page: the profile icon hops and sends out a ripple so people notice the menu */
+  @keyframes avHop{0%,100%{transform:translateY(0)}25%{transform:translateY(-7px)}45%{transform:translateY(0)}60%{transform:translateY(-3px)}75%{transform:translateY(0)}}
+  @keyframes avFlash{
+    0%{filter:brightness(1);box-shadow:0 0 0 0 rgba(59,130,246,.65)}
+    25%{filter:brightness(1.12)}
+    70%{filter:brightness(1);box-shadow:0 0 0 14px rgba(59,130,246,0)}
+    100%{filter:brightness(1);box-shadow:0 0 0 0 rgba(59,130,246,0)}
+  }
+  .pAvatar.attn{animation:avHop 1.5s cubic-bezier(.3,.7,.4,1) .9s 4,avFlash 1.5s ease-out .9s 4}
+  @media (prefers-reduced-motion:reduce){.pAvatar.attn{animation:none}}
+
+  /* ---------- fun fact card (home, right rail): warm amber tint on the same card shape as the others ---------- */
+  #funFact{display:none!important}
+  .ffCard{position:relative;overflow:hidden;background:linear-gradient(135deg,#FFFAF0 0%,#FFF3DC 100%)!important;border-color:rgba(244,184,96,.55)!important}
+  .ffCard::after{content:"";position:absolute;right:-34px;top:-34px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,rgba(244,184,96,.38),rgba(244,184,96,0) 70%);pointer-events:none}
+  .ffCard .pHead h3{display:flex;align-items:center;gap:9px}
+  .ffcIco{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#F4B860;color:#3A2504;box-shadow:0 6px 12px -6px rgba(217,150,40,.8)}
+  .ffcIco svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .ffCard .pHead a{color:#B7791F}
+  .ffcBody{min-height:74px;display:flex;flex-direction:column;justify-content:center;gap:4px;transition:opacity .35s ease,transform .35s ease}
+  .ffcBody.out{opacity:0;transform:translateY(-8px)}
+  .ffcBody.in{opacity:0;transform:translateY(8px);transition:none}
+  .ffcLabel{font:600 12.5px/1.4 "DM Sans",sans-serif;color:#7A6234}
+  .ffcValue{font:800 30px/1.1 "Manrope",sans-serif;letter-spacing:-.02em;color:#1E3A5F}
+  .ffcFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+  .ffcSub{font:500 10.5px/1.35 "DM Sans",sans-serif;color:#A08755}
+  .ffcDots{display:flex;gap:4px;flex:none}
+  .ffcDots i{width:5px;height:5px;border-radius:99px;background:rgba(183,121,31,.25);transition:width .3s ease,background-color .3s ease}
+  .ffcDots i.on{width:16px;background:#E0A03E}
+  :root[data-theme="dark"] .ffCard{background:linear-gradient(135deg,#2A2216 0%,#241E14 100%)!important;border-color:rgba(244,184,96,.3)!important}
+  :root[data-theme="dark"] .ffcLabel{color:#D9C28E}
+  :root[data-theme="dark"] .ffcValue{color:#FFE2A8}
+  :root[data-theme="dark"] .ffcSub{color:#A8956A}
+  :root[data-theme="dark"] .ffCard .pHead a{color:#F4B860}
+  @media (min-width:641px) and (max-width:900px){ .ffCard{grid-column:1 / -1} }
+  @media (prefers-reduced-motion:reduce){.ffcBody{transition:none}.ffcBody.out,.ffcBody.in{transform:none}}
 </style>
 <script>
 /* app feel: block pinch zoom, Ctrl + wheel and Ctrl +/-/0 zoom (also covers iOS, which ignores user-scalable=no) */
@@ -3289,9 +3326,6 @@ window.mekapViewAs = (function(){
   <button class="ib-close" id="ubClose" aria-label="Dismiss">&times;</button>
 </div>
 
-<button class="action-btn action-btn-top" id="actionBtn" hidden aria-label="Actions" aria-haspopup="menu" aria-expanded="false">
-  <svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>
-</button>
 <div class="action-menu" id="actionMenu" role="menu" hidden>
   <div class="action-mobile" id="actAccount">
     <div class="action-email" id="actEmail" hidden></div>
@@ -3426,6 +3460,11 @@ window.mekapViewAs = (function(){
     <div class="pCard"><div class="pHead"><h3>Today’s schedule</h3><a href="#" id="pFull">Full calendar →</a></div><div id="pToday"></div></div>
     <div class="pCard"><div class="pHead"><h3>Upcoming events</h3><a href="#" id="pAllEv">All events →</a></div><div id="pEvents"></div>
       <div class="pNotice" id="pNotice" hidden><span>✦</span><p><b>Notice</b><br><span id="pNoticeText"></span></p></div></div>
+    <div class="pCard ffCard" id="ffCard" aria-label="Fun fact about your programme fee">
+      <div class="pHead"><h3><span class="ffcIco" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.7 10.7c.6.5 1 1.2 1 2V16h5.4v-.3c0-.8.4-1.5 1-2A6 6 0 0012 3z"/></svg></span>Fun fact</h3><a href="#" id="ffcAll">See all →</a></div>
+      <div class="ffcBody" id="ffcBody" aria-live="polite"><span class="ffcLabel" id="ffcLabel"></span><b class="ffcValue" id="ffcValue"></b></div>
+      <div class="ffcFoot"><span class="ffcSub">Your programme fee, as cost per unit of time</span><span class="ffcDots" id="ffcDots" aria-hidden="true"></span></div>
+    </div>
   </aside></div>
 
   <div class="tabThemeZone" id="tabThemeZone">
@@ -5011,10 +5050,10 @@ PANELS.forEach(p => {
   }
   window.addEventListener("mekap-auth", () => { who(); welcome(); }); who(); welcome();
   setInterval(welcome, 60000);
-  const openAccount = () => { const st = window.mekapAuthState; if(st && st.user){ const b = $("actionBtn"); if(b) b.click(); } else { const p = $("profileBtn"); if(p) p.click(); } };
   const pa = $("pAvTop"), sp = $("sbProfile"), pb = $("pBell"), ps = $("pSearch");
-  if(pa) pa.addEventListener("click", openAccount);
-  if(sp) sp.addEventListener("click", openAccount);
+  // everyone (signed in or not) gets the same menu: account, install, notifications, theme, refresh
+  if(pa) pa.addEventListener("click", () => window.mekapToggleMenu && window.mekapToggleMenu(pa));
+  if(sp) sp.addEventListener("click", () => window.mekapToggleMenu && window.mekapToggleMenu(sp));
   if(pb) pb.addEventListener("click", () => { const n = $("noticebar"); if(n) n.click(); });
   if(ps) ps.addEventListener("click", () => { const q = $("q"); if(q){ q.scrollIntoView({ behavior: "smooth", block: "center" }); q.focus({ preventScroll: true }); } });
   const goCal = e => { e.preventDefault(); setTab("calendar", true); window.scrollTo({ top: document.getElementById("tabThemeZone").offsetTop - 20, behavior: "smooth" }); };
@@ -5027,7 +5066,7 @@ PANELS.forEach(p => {
     let installed = false;
     try { installed = !!localStorage.getItem("mekapInstalled"); } catch(e) {}
     if(installed || window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) card.hidden = true;
-    si.addEventListener("click", () => { const a = $("actInstall"); if(a && !a.hidden){ a.click(); } else { const m = $("actionBtn"); if(m) m.click(); } });
+    si.addEventListener("click", () => { const a = $("actInstall"); if(a && !a.hidden){ a.click(); } else if(window.mekapToggleMenu) window.mekapToggleMenu(si); });
     window.addEventListener("appinstalled", () => { card.hidden = true; });
   }
 })();
@@ -6239,78 +6278,15 @@ window.mekapSetSuper = function(isSuper){
 
 /* ── floating action button (shown in every view — browser tab or installed PWA) ── */
 (function(){
-  var top = document.getElementById("actionBtn");
-  top.hidden = false;
+  var anchor = null;     // the profile icon (top bar) or sidebar profile card that opened the menu
 
-  // draw the eye to it once on landing
-  top.classList.add("attn");
-  setTimeout(function(){ top.classList.remove("attn"); }, 7200);
-  top.addEventListener("pointerdown", function(){ top.classList.remove("attn"); });
-
-  var KEY = "actionBtnPos";
-  var moved = false, drag = null;
-
-  // keep clear of the rounded corners: a wider margin on the sides and the bottom than the top
-  var MX = 14, MT = 10, MB = 54;
-  function clamp(x, y){
-    return {
-      x: Math.min(Math.max(x, MX), document.documentElement.clientWidth - top.offsetWidth - MX),
-      y: Math.min(Math.max(y, MT), document.documentElement.clientHeight - top.offsetHeight - (document.documentElement.clientWidth <= 640 ? 132 : MB))
-    };
+  // draw the eye to the profile icon once on landing: a ripple and a small hop, a few times, then it settles
+  var avTop = document.getElementById("pAvTop");
+  if(avTop){
+    avTop.classList.add("attn");
+    setTimeout(function(){ avTop.classList.remove("attn"); }, 7200);
+    avTop.addEventListener("pointerdown", function(){ avTop.classList.remove("attn"); });
   }
-  function place(x, y){
-    var p = clamp(x, y);
-    top.style.left = p.x + "px";
-    top.style.top = p.y + "px";
-    top.style.right = "auto";
-    top.style.bottom = "auto";
-    return p;
-  }
-
-  // always start in the lower-right corner on a new visit; a dragged position is only kept for the
-  // current browser session (so tapping Refresh doesn't snap it back mid-use)
-  try{ localStorage.removeItem(KEY); }catch(e){}
-  try{
-    var saved = JSON.parse(sessionStorage.getItem(KEY));
-    if(saved && isFinite(saved.x) && isFinite(saved.y)) place(saved.x, saved.y);
-  }catch(e){}
-
-  window.addEventListener("resize", function(){
-    if(top.style.left){
-      var r = top.getBoundingClientRect();
-      place(r.left, r.top);
-    }
-  });
-
-  top.addEventListener("pointerdown", function(e){
-    var r = top.getBoundingClientRect();
-    drag = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, sx: e.clientX, sy: e.clientY };
-    moved = false;
-    top.setPointerCapture(e.pointerId);
-  });
-  top.addEventListener("pointermove", function(e){
-    if(!drag || e.pointerId !== drag.id) return;
-    if(!moved && Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) < 6) return;
-    moved = true;
-    top.classList.add("dragging");
-    place(e.clientX - drag.dx, e.clientY - drag.dy);
-  });
-  function end(e){
-    if(!drag || e.pointerId !== drag.id) return;
-    drag = null;
-    top.classList.remove("dragging");
-    if(moved){
-      var r = top.getBoundingClientRect();
-      var snapX = (r.left + r.width / 2 < document.documentElement.clientWidth / 2) ? MX : document.documentElement.clientWidth - r.width - MX;
-      top.style.transition = "left .25s cubic-bezier(.2,.8,.2,1)";
-      place(snapX, r.top);
-      setTimeout(function(){ top.style.transition = ""; }, 300);
-      r = { left: snapX, top: clamp(snapX, r.top).y };
-      try{ sessionStorage.setItem(KEY, JSON.stringify({ x: r.left, y: r.top })); }catch(err){}
-    }
-  }
-  top.addEventListener("pointerup", end);
-  top.addEventListener("pointercancel", end);
 
   var menu = document.getElementById("actionMenu");
   var themeLabel = document.getElementById("actThemeLabel");
@@ -6348,28 +6324,29 @@ window.mekapSetSuper = function(isSuper){
 
   function closeMenu(){
     menu.hidden = true;
-    top.setAttribute("aria-expanded", "false");
+    if(anchor) anchor.setAttribute("aria-expanded", "false");
   }
-  function openMenu(){
+  function openMenu(a){
+    anchor = a;
     menu.hidden = false;
-    var r = top.getBoundingClientRect();
+    var r = a.getBoundingClientRect();
     var cw = document.documentElement.clientWidth, ch = document.documentElement.clientHeight;
-    var w = menu.offsetWidth, h = menu.offsetHeight, gap = 10;
-    var left = (r.left + r.width / 2 < cw / 2) ? r.left : r.right - w;
+    var w = menu.offsetWidth, h = menu.offsetHeight, gap = 8;
+    var left = (r.left + r.width / 2 < cw / 2) ? r.left : r.right - w;       // line up with the icon's nearer edge
     left = Math.min(Math.max(left, 8), cw - w - 8);
-    var above = r.top - h - gap >= 8;
+    var below = r.bottom + gap + h <= ch - 8;
+    var top = below ? r.bottom + gap : (r.top - h - gap >= 8 ? r.top - h - gap : Math.max(8, ch - h - 8));
     menu.style.left = left + "px";
-    menu.style.top = (above ? r.top - h - gap : Math.min(r.bottom + gap, ch - h - 8)) + "px";
-    top.setAttribute("aria-expanded", "true");
+    menu.style.top = top + "px";
+    a.setAttribute("aria-expanded", "true");
   }
-
-  top.addEventListener("click", function(e){
-    if(moved){ moved = false; e.preventDefault(); return; }
-    if(menu.hidden) openMenu(); else closeMenu();
-  });
-  top.addEventListener("pointerdown", closeMenu);
+  // the profile icon in the top bar and the profile card in the sidebar open (and close) the same menu
+  window.mekapToggleMenu = function(a){
+    if(!a) return;
+    if(!menu.hidden && anchor === a) closeMenu(); else { if(!menu.hidden) closeMenu(); openMenu(a); }
+  };
   document.addEventListener("pointerdown", function(e){
-    if(!menu.hidden && !menu.contains(e.target) && e.target !== top && !top.contains(e.target)) closeMenu();
+    if(!menu.hidden && !menu.contains(e.target) && !(anchor && anchor.contains(e.target))) closeMenu();
   });
   document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeMenu(); });
   window.addEventListener("resize", closeMenu);
@@ -6648,6 +6625,31 @@ window.mekapSetSuper = function(isSuper){
     card.dataset.tip = on ?"Fun fact · tap to show" : "Tap to see all the fun facts"; card.removeAttribute("title");
   }
   function tapCard(){ if(card.classList.contains("mini")) setMini(false); else openFF(); }
+  // home card (right rail): shows one fact at a time, always, and "See all" opens the same pop-up
+  (function(){
+    const body = document.getElementById("ffcBody"), lab = document.getElementById("ffcLabel"), val = document.getElementById("ffcValue");
+    const dEl = document.getElementById("ffcDots"), all = document.getElementById("ffcAll");
+    if(!body) return;
+    dEl.innerHTML = FACTS.map(function(){ return "<i></i>"; }).join("");
+    let n = 0, timer = null;
+    function paint(k){
+      lab.textContent = FACTS[k][0]; val.textContent = FACTS[k][1];
+      for(let q = 0; q < dEl.children.length; q++) dEl.children[q].classList.toggle("on", q === k);
+    }
+    function next(){
+      if(document.hidden) return;
+      body.classList.add("out");
+      setTimeout(function(){
+        n = (n + 1) % FACTS.length; i = n; paint(n);
+        body.classList.remove("out"); body.classList.add("in");
+        void body.offsetWidth; body.classList.remove("in");
+      }, 360);
+    }
+    paint(0);
+    timer = setInterval(next, 4500);
+    all.addEventListener("click", function(e){ e.preventDefault(); i = n; openFF(); });
+  })();
+
   // placement: a small chip in the top bar, just left of the bell; its card drops down underneath
   (function(){
     const act = document.querySelector(".pTopAct"), bell = document.getElementById("pBell");
