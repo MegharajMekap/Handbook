@@ -3100,6 +3100,10 @@
         <label for="authPassword">Password</label>
         <input type="password" id="authPassword" autocomplete="current-password" minlength="6">
       </div>
+      <div class="authField" id="authMfaField" hidden>
+        <label for="authMfaCode">Authenticator code</label>
+        <input type="text" id="authMfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code">
+      </div>
       <button type="button" class="authForgot" id="authForgot">Forgot password?</button>
       <button type="submit" class="authGo" id="authGo">Sign in</button>
       <div class="authErr" id="authErr"></div>
@@ -3390,6 +3394,11 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging-compat.js"></script>
+<script type="module">
+  /* authenticator-app (TOTP) support is not in the compat SDK; only used for the second sign-in step */
+  import { TotpMultiFactorGenerator } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+  window.TotpMFA = TotpMultiFactorGenerator;
+</script>
 <script>
 /* ── live visitor count + total visits (Firebase Realtime Database) ──
    Each open tab registers a presence entry that's auto-removed by
@@ -3641,8 +3650,25 @@
   const authBack = document.getElementById("authBack");
 
   let mode = "signin";
+  let mfaResolver = null;   // set when the account has two-step verification and the code is still needed
+  const authMfaField = document.getElementById("authMfaField");
+  const authMfaCode = document.getElementById("authMfaCode");
+  function setMfaStep(on){
+    authMfaField.hidden = !on;
+    authPasswordField.hidden = on;
+    authPassword.required = !on;
+    authEmail.readOnly = on;
+    authForgot.hidden = on;
+    authSwitch.hidden = on;
+    authTabSignIn.hidden = on; authTabSignUp.hidden = on;
+    authTitle.textContent = on ? "Two-step verification" : "Sign in";
+    authSub.textContent = on ? "Enter the 6-digit code from your authenticator app." : "Access your account.";
+    authGo.textContent = on ? "Verify" : "Sign in";
+    if(on) setTimeout(function(){ authMfaCode.focus(); }, 0); else authMfaCode.value = "";
+  }
 
   function setMode(m){
+    if(mfaResolver){ mfaResolver = null; setMfaStep(false); }
     mode = m;
     authTabSignIn.classList.toggle("active", m === "signin");
     authTabSignUp.classList.toggle("active", m === "signup");
@@ -3676,6 +3702,7 @@
     authOverlay.hidden = true;
     document.body.style.overflow = "";
     authForm.reset();
+    if(mfaResolver){ mfaResolver = null; setMfaStep(false); }
     authErr.classList.remove("show", "success");
   }
 
@@ -3713,6 +3740,24 @@
     const password = authPassword.value;
     const name = authName.value.trim();
 
+    if(mfaResolver){
+      const code = authMfaCode.value.replace(/\s+/g, "");
+      const hint = mfaResolver.hints.filter(function(h){ return h.factorId === "totp"; })[0] || mfaResolver.hints[0];
+      if(!window.TotpMFA){ authErr.textContent = "The verification module could not load. Check your connection and reload."; authErr.classList.add("show"); authGo.disabled = false; return; }
+      mfaResolver.resolveSignIn(window.TotpMFA.assertionForSignIn(hint.uid, code))
+        .then(function(){ mfaResolver = null; setMfaStep(false); closeAuth(); })
+        .catch(function(err){
+          const expired = err.code === "auth/code-expired" || err.code === "auth/user-token-expired";
+          authErr.textContent = err.code === "auth/invalid-verification-code" ? "That code is not correct. Enter the current 6-digit code from your authenticator app."
+            : expired ? "That sign-in expired. Enter your password again."
+            : "Verification failed: " + err.message;
+          authErr.classList.add("show");
+          if(expired){ mfaResolver = null; setMfaStep(false); }
+        })
+        .finally(function(){ authGo.disabled = false; });
+      return;
+    }
+
     if(mode === "reset"){
       auth.sendPasswordResetEmail(email).then(function(){
         authErr.textContent = "Reset link sent. Check your inbox for " + email + ".";
@@ -3739,13 +3784,16 @@
     action.then(function(){
       closeAuth();
     }).catch(function(err){
+      if(err.code === "auth/multi-factor-auth-required" && err.resolver){
+        mfaResolver = err.resolver; setMfaStep(true);
+        return;
+      }
       const messages = {
         "auth/invalid-credential": "Incorrect email or password.",
         "auth/wrong-password": "Incorrect email or password.",
         "auth/user-not-found": "No account found with that email.",
         "auth/email-already-in-use": "An account already exists with that email.",
         "auth/weak-password": "Password should be at least 6 characters.",
-        "auth/multi-factor-auth-required": "This account uses two-step verification. Sign in on the admin page (admin.html) with your authenticator code, then come back here.",
         "auth/invalid-email": "Enter a valid email address."
       };
       authErr.textContent = messages[err.code] || ("Something went wrong: " + err.message);
