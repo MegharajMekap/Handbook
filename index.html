@@ -4002,7 +4002,7 @@ window.mekapViewAs = (function(){
 
   function emitAuth(user){
     tagVisitUser(user);
-    window.mekapAuthState = { user: user ? { email: (window.mekapViewAs && window.mekapViewAs.active && window.mekapViewAs.email) || user.email } : null, admin: !adminDashLink.hidden, roleKnown: roleKnown, roleFailed: roleFailed };
+    window.mekapAuthState = { user: user ? { email: (window.mekapViewAs && window.mekapViewAs.active && window.mekapViewAs.email) || user.email, displayName: (window.mekapViewAs && window.mekapViewAs.active) ? "" : (user.displayName || "") } : null, admin: !adminDashLink.hidden, roleKnown: roleKnown, roleFailed: roleFailed };
     window.dispatchEvent(new CustomEvent("mekap-auth", { detail: window.mekapAuthState }));
   }
 
